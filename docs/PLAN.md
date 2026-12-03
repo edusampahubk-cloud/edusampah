@@ -29,10 +29,10 @@ Waktu yang tersedia: batas pengisian form 10 Desember 2026, pengumuman pemenang 
 ## Backend (`backend/`)
 
 ### BE-1 · Kerangka PocketBase
-- [ ] `go mod init edusampah`, pin versi PocketBase terbaru yang stabil
-- [ ] `main.go`: `pocketbase.New()`, aktifkan `migratecmd` (Go migrations, `Automigrate` hanya saat dev)
-- [ ] Route `GET /api/edusampah/health` → `{"ok":true}`
-- [ ] `.gitignore` root: `pb_data/`, `node_modules/`, `build/`, `*.csv` kecuali `backend/testdata/`
+- [x] `go mod init edusampah`, pin versi PocketBase terbaru yang stabil
+- [x] `main.go`: `pocketbase.New()`, aktifkan `migratecmd` (Go migrations, `Automigrate` hanya saat dev)
+- [x] Route `GET /api/edusampah/health` → `{"ok":true}`
+- [x] `.gitignore` root: `pb_data/`, `node_modules/`, `build/`, `*.csv` kecuali `backend/testdata/`
 - Selesai jika: `go run . serve --http=127.0.0.1:8095 --dir=./pb_data` jalan dan health mengembalikan 200.
 
 ### BE-2 · Koleksi & data referensi (butuh BE-1)

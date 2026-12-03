@@ -1,0 +1,7 @@
+pb_data/
+node_modules/
+build/
+.svelte-kit/
+.env
+*.csv
+!backend/testdata/*.csv
