@@ -12,10 +12,19 @@ Deadlines: Google Form closes 2026-12-10 (public pages + CSV import ready before
 
 Rule: after finishing or pausing any task, update this section before ending the turn. Overwrite "Last" and "Next"; do not append history (git log has that). When the user asks "terakhir kerjain sampai mana", answer from this section first, then check `git log -5` and `git status` to confirm.
 
-- **Last (2026-12-04):** BE-1 done: `backend/` Go module `edusampah` on PocketBase v0.40.6 (needs Go 1.27, auto-downloaded by toolchain), `main.go` with migratecmd (Automigrate only under `go run`) and `GET /api/edusampah/health` (verified 200 `{"ok":true}`), root `.gitignore`. Not committed yet.
+- **Last (2026-12-04):** Backend BE-1 to BE-8 done on branch `backend` (`go test ./...` passes, arm64 image 26 MB). Collections, API rules and hooks, `/api/edusampah/{health,stats,map,import-innovations}`, content seed, dev sample innovations, Dockerfile.
 - **In progress:** none.
-- **Next:** FE-1 (SvelteKit skeleton) to close Phase 0, then BE-2 (collections + reference data).
-- **Open issue:** SPEC §4 says `description` is plain text (`pre-line`), while §6 says import turns newlines into `<p>`. Decide before BE-5.
+- **Next:** FE-1 (SvelteKit skeleton), then FE-2 onward.
+- **Blocked on user data (needed before the real CSV import):**
+  - `backend/migrations/data/pts.json` is empty. It needs the 87 PTS names exactly as in the Google Form dropdown. After filling it, add a migration that calls `migrations.SeedInstitutions(app)` (the first migration only runs once per DB).
+  - Option texts in `backend/labels.json` for `types`, `aspects` and `stakeholders` are drafts (only the `organik` aspect text is from the SPEC). Replace them with the exact form texts, or checkbox answers land in `*_other`.
+- **Deviations from SPEC:**
+  - `kecamatan.json` has all 106 districts of the 5 regencies (a superset of the form's 56), with centroids from OSM/Nominatim. The Jatinunggal point uses its village Cimanintin.
+  - The import keeps `description` as plain text (follows §4, not "newline → `<p>`" in §6).
+  - An inactive user is blocked by the `users` auth rule `active = true` instead of a Go hook. Every rule also checks `@request.auth.active`.
+  - Multi-selects (`types`, `aspects`, `stakeholders`) and `docs_url` are not required in the schema: a "Lainnya"-only answer or an invalid link from the form must still import. The importer rejects a row with neither codes nor other text.
+  - Operators may delete their own innovations unless `terbit` (PLAN BE-3), not "admin only" (SPEC §4 table).
+  - Number fields cannot be null in PocketBase: `volume_*` = 0 means "not filled".
 
 ## Commands (planned, SPEC §8 — Makefile not written yet)
 

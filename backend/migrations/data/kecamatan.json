@@ -1,0 +1,638 @@
+[
+ {
+  "name": "Andir",
+  "regency": "Kota Bandung",
+  "lat": -6.90609,
+  "lng": 107.58217
+ },
+ {
+  "name": "Antapani",
+  "regency": "Kota Bandung",
+  "lat": -6.91789,
+  "lng": 107.66038
+ },
+ {
+  "name": "Arcamanik",
+  "regency": "Kota Bandung",
+  "lat": -6.92142,
+  "lng": 107.67879
+ },
+ {
+  "name": "Astanaanyar",
+  "regency": "Kota Bandung",
+  "lat": -6.93864,
+  "lng": 107.6021
+ },
+ {
+  "name": "Babakan Ciparay",
+  "regency": "Kota Bandung",
+  "lat": -6.94041,
+  "lng": 107.57857
+ },
+ {
+  "name": "Bandung Kidul",
+  "regency": "Kota Bandung",
+  "lat": -6.95592,
+  "lng": 107.62949
+ },
+ {
+  "name": "Bandung Kulon",
+  "regency": "Kota Bandung",
+  "lat": -6.93196,
+  "lng": 107.56337
+ },
+ {
+  "name": "Bandung Wetan",
+  "regency": "Kota Bandung",
+  "lat": -6.90546,
+  "lng": 107.61831
+ },
+ {
+  "name": "Batununggal",
+  "regency": "Kota Bandung",
+  "lat": -6.92798,
+  "lng": 107.63435
+ },
+ {
+  "name": "Bojongloa Kaler",
+  "regency": "Kota Bandung",
+  "lat": -6.93285,
+  "lng": 107.58994
+ },
+ {
+  "name": "Bojongloa Kidul",
+  "regency": "Kota Bandung",
+  "lat": -6.947,
+  "lng": 107.59882
+ },
+ {
+  "name": "Buahbatu",
+  "regency": "Kota Bandung",
+  "lat": -6.94801,
+  "lng": 107.65588
+ },
+ {
+  "name": "Cibeunying Kaler",
+  "regency": "Kota Bandung",
+  "lat": -6.88632,
+  "lng": 107.63153
+ },
+ {
+  "name": "Cibeunying Kidul",
+  "regency": "Kota Bandung",
+  "lat": -6.89856,
+  "lng": 107.64785
+ },
+ {
+  "name": "Cibiru",
+  "regency": "Kota Bandung",
+  "lat": -6.91506,
+  "lng": 107.72418
+ },
+ {
+  "name": "Cicendo",
+  "regency": "Kota Bandung",
+  "lat": -6.90132,
+  "lng": 107.58058
+ },
+ {
+  "name": "Cidadap",
+  "regency": "Kota Bandung",
+  "lat": -6.86295,
+  "lng": 107.60817
+ },
+ {
+  "name": "Cinambo",
+  "regency": "Kota Bandung",
+  "lat": -6.92842,
+  "lng": 107.69227
+ },
+ {
+  "name": "Coblong",
+  "regency": "Kota Bandung",
+  "lat": -6.88096,
+  "lng": 107.61597
+ },
+ {
+  "name": "Gedebage",
+  "regency": "Kota Bandung",
+  "lat": -6.95284,
+  "lng": 107.69799
+ },
+ {
+  "name": "Kiaracondong",
+  "regency": "Kota Bandung",
+  "lat": -6.92378,
+  "lng": 107.65157
+ },
+ {
+  "name": "Lengkong",
+  "regency": "Kota Bandung",
+  "lat": -6.93418,
+  "lng": 107.62259
+ },
+ {
+  "name": "Mandalajati",
+  "regency": "Kota Bandung",
+  "lat": -6.89576,
+  "lng": 107.67197
+ },
+ {
+  "name": "Panyileukan",
+  "regency": "Kota Bandung",
+  "lat": -6.93237,
+  "lng": 107.70753
+ },
+ {
+  "name": "Rancasari",
+  "regency": "Kota Bandung",
+  "lat": -6.95354,
+  "lng": 107.67293
+ },
+ {
+  "name": "Regol",
+  "regency": "Kota Bandung",
+  "lat": -6.93961,
+  "lng": 107.6126
+ },
+ {
+  "name": "Sukajadi",
+  "regency": "Kota Bandung",
+  "lat": -6.88932,
+  "lng": 107.5871
+ },
+ {
+  "name": "Sukasari",
+  "regency": "Kota Bandung",
+  "lat": -6.86027,
+  "lng": 107.58589
+ },
+ {
+  "name": "Sumur Bandung",
+  "regency": "Kota Bandung",
+  "lat": -6.91444,
+  "lng": 107.61697
+ },
+ {
+  "name": "Ujungberung",
+  "regency": "Kota Bandung",
+  "lat": -6.90531,
+  "lng": 107.70482
+ },
+ {
+  "name": "Arjasari",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.05833,
+  "lng": 107.65098
+ },
+ {
+  "name": "Baleendah",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.99844,
+  "lng": 107.67229
+ },
+ {
+  "name": "Banjaran",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.02096,
+  "lng": 107.59555
+ },
+ {
+  "name": "Bojongsoang",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.98164,
+  "lng": 107.63657
+ },
+ {
+  "name": "Cangkuang",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.97159,
+  "lng": 107.58481
+ },
+ {
+  "name": "Cicalengka",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.98762,
+  "lng": 107.83984
+ },
+ {
+  "name": "Cikancung",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.01263,
+  "lng": 107.82651
+ },
+ {
+  "name": "Cilengkrang",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.90501,
+  "lng": 107.69406
+ },
+ {
+  "name": "Cileunyi",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.94119,
+  "lng": 107.74346
+ },
+ {
+  "name": "Cimaung",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.08697,
+  "lng": 107.56276
+ },
+ {
+  "name": "Cimenyan",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.87872,
+  "lng": 107.6646
+ },
+ {
+  "name": "Ciparay",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.03215,
+  "lng": 107.69414
+ },
+ {
+  "name": "Ciwidey",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.10272,
+  "lng": 107.46417
+ },
+ {
+  "name": "Dayeuhkolot",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.98659,
+  "lng": 107.62465
+ },
+ {
+  "name": "Ibun",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.10121,
+  "lng": 107.76373
+ },
+ {
+  "name": "Katapang",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.00994,
+  "lng": 107.5507
+ },
+ {
+  "name": "Kertasari",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.19214,
+  "lng": 107.67709
+ },
+ {
+  "name": "Kutawaringin",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.99455,
+  "lng": 107.51909
+ },
+ {
+  "name": "Majalaya",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.04933,
+  "lng": 107.76153
+ },
+ {
+  "name": "Margaasih",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.93098,
+  "lng": 107.54215
+ },
+ {
+  "name": "Margahayu",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.97159,
+  "lng": 107.58481
+ },
+ {
+  "name": "Nagreg",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.01824,
+  "lng": 107.88626
+ },
+ {
+  "name": "Pacet",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.10028,
+  "lng": 107.69618
+ },
+ {
+  "name": "Pameungpeuk",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.02096,
+  "lng": 107.59555
+ },
+ {
+  "name": "Pangalengan",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.1767,
+  "lng": 107.57113
+ },
+ {
+  "name": "Paseh",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.03248,
+  "lng": 107.79391
+ },
+ {
+  "name": "Pasirjambu",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.08886,
+  "lng": 107.48
+ },
+ {
+  "name": "Rancabali",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.15397,
+  "lng": 107.37114
+ },
+ {
+  "name": "Rancaekek",
+  "regency": "Kabupaten Bandung",
+  "lat": -6.96488,
+  "lng": 107.75596
+ },
+ {
+  "name": "Solokanjeruk",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.01111,
+  "lng": 107.74907
+ },
+ {
+  "name": "Soreang",
+  "regency": "Kabupaten Bandung",
+  "lat": -7.02746,
+  "lng": 107.51666
+ },
+ {
+  "name": "Batujajar",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.91883,
+  "lng": 107.49121
+ },
+ {
+  "name": "Cihampelas",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.95197,
+  "lng": 107.45714
+ },
+ {
+  "name": "Cikalong Wetan",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.73504,
+  "lng": 107.40543
+ },
+ {
+  "name": "Cililin",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.95197,
+  "lng": 107.45714
+ },
+ {
+  "name": "Cipatat",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.82204,
+  "lng": 107.38605
+ },
+ {
+  "name": "Cipeundeuy",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.74011,
+  "lng": 107.36132
+ },
+ {
+  "name": "Cipongkor",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.93451,
+  "lng": 107.35906
+ },
+ {
+  "name": "Cisarua",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.8161,
+  "lng": 107.5538
+ },
+ {
+  "name": "Gununghalu",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -7.0318,
+  "lng": 107.30939
+ },
+ {
+  "name": "Lembang",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.81871,
+  "lng": 107.62576
+ },
+ {
+  "name": "Ngamprah",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.83076,
+  "lng": 107.50247
+ },
+ {
+  "name": "Padalarang",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.84227,
+  "lng": 107.49691
+ },
+ {
+  "name": "Parongpong",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.80327,
+  "lng": 107.58
+ },
+ {
+  "name": "Rongga",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.96129,
+  "lng": 107.28231
+ },
+ {
+  "name": "Saguling",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.88143,
+  "lng": 107.40105
+ },
+ {
+  "name": "Sindangkerta",
+  "regency": "Kabupaten Bandung Barat",
+  "lat": -6.9913,
+  "lng": 107.40869
+ },
+ {
+  "name": "Cimahi Selatan",
+  "regency": "Kota Cimahi",
+  "lat": -6.90134,
+  "lng": 107.53555
+ },
+ {
+  "name": "Cimahi Tengah",
+  "regency": "Kota Cimahi",
+  "lat": -6.87248,
+  "lng": 107.54628
+ },
+ {
+  "name": "Cimahi Utara",
+  "regency": "Kota Cimahi",
+  "lat": -6.87415,
+  "lng": 107.55628
+ },
+ {
+  "name": "Buahdua",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.70336,
+  "lng": 107.95668
+ },
+ {
+  "name": "Cibugel",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.96216,
+  "lng": 108.01518
+ },
+ {
+  "name": "Cimalaka",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.81438,
+  "lng": 107.94904
+ },
+ {
+  "name": "Cimanggung",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.966,
+  "lng": 107.84091
+ },
+ {
+  "name": "Cisarua",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.82674,
+  "lng": 107.96485
+ },
+ {
+  "name": "Cisitu",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.8712,
+  "lng": 108.04295
+ },
+ {
+  "name": "Conggeang",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.73984,
+  "lng": 108.0108
+ },
+ {
+  "name": "Darmaraja",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.91861,
+  "lng": 108.07473
+ },
+ {
+  "name": "Ganeas",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.84642,
+  "lng": 107.97377
+ },
+ {
+  "name": "Jatigede",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.90076,
+  "lng": 108.09063
+ },
+ {
+  "name": "Jatinangor",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.93277,
+  "lng": 107.77678
+ },
+ {
+  "name": "Jatinunggal",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.91701,
+  "lng": 108.20881
+ },
+ {
+  "name": "Pamulihan",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.81116,
+  "lng": 108.0428
+ },
+ {
+  "name": "Paseh",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.80007,
+  "lng": 107.99778
+ },
+ {
+  "name": "Rancakalong",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.83618,
+  "lng": 107.83722
+ },
+ {
+  "name": "Situraja",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.84065,
+  "lng": 108.01901
+ },
+ {
+  "name": "Sukasari",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.88482,
+  "lng": 107.78929
+ },
+ {
+  "name": "Sumedang Selatan",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.86083,
+  "lng": 107.9167
+ },
+ {
+  "name": "Sumedang Utara",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.84904,
+  "lng": 107.92751
+ },
+ {
+  "name": "Surian",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.63622,
+  "lng": 107.86189
+ },
+ {
+  "name": "Tanjungkerta",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.7585,
+  "lng": 107.89443
+ },
+ {
+  "name": "Tanjungmedar",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.71381,
+  "lng": 107.86539
+ },
+ {
+  "name": "Tanjungsari",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.90392,
+  "lng": 107.80246
+ },
+ {
+  "name": "Tomo",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.76073,
+  "lng": 108.13695
+ },
+ {
+  "name": "Ujungjaya",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.71336,
+  "lng": 108.10394
+ },
+ {
+  "name": "Wado",
+  "regency": "Kabupaten Sumedang",
+  "lat": -6.94727,
+  "lng": 108.09192
+ }
+]

@@ -1,0 +1,353 @@
+[
+  {
+    "title": "Pilah atau Buang?",
+    "slug": "pilah-atau-buang",
+    "description": "Uji kemampuanmu mengenali jenis sampah rumah tangga: organik, anorganik, B3, atau residu.",
+    "questions": [
+      {
+        "question": "Kulit pisang dan sisa sayur termasuk jenis sampah apa?",
+        "options": [
+          "Anorganik",
+          "Organik",
+          "B3",
+          "Residu"
+        ],
+        "answer": 1,
+        "explanation": "Kulit pisang dan sisa sayur berasal dari makhluk hidup dan mudah membusuk, sehingga termasuk sampah organik yang bisa dijadikan kompos."
+      },
+      {
+        "question": "Botol plastik bekas air minum sebaiknya dimasukkan ke wadah mana?",
+        "options": [
+          "Anorganik",
+          "Organik",
+          "Residu",
+          "B3"
+        ],
+        "answer": 0,
+        "explanation": "Botol plastik termasuk sampah anorganik yang bisa didaur ulang. Bilas dan keringkan sebelum disetor ke bank sampah."
+      },
+      {
+        "question": "Baterai bekas remote TV termasuk jenis sampah apa?",
+        "options": [
+          "Organik",
+          "Anorganik",
+          "Residu",
+          "B3"
+        ],
+        "answer": 3,
+        "explanation": "Baterai mengandung logam berat yang berbahaya bagi lingkungan, sehingga termasuk sampah B3 dan harus dipisahkan."
+      },
+      {
+        "question": "Popok sekali pakai yang sudah dipakai termasuk jenis sampah apa?",
+        "options": [
+          "Organik",
+          "Residu",
+          "Anorganik",
+          "B3"
+        ],
+        "answer": 1,
+        "explanation": "Popok bekas sulit didaur ulang dan tidak bisa dikompos di rumah, sehingga termasuk sampah residu."
+      },
+      {
+        "question": "Bungkus mi instan berlapis aluminium foil umumnya termasuk...",
+        "options": [
+          "Organik",
+          "Anorganik yang mudah dijual",
+          "Residu",
+          "B3"
+        ],
+        "answer": 2,
+        "explanation": "Kemasan berlapis campuran plastik dan aluminium sulit didaur ulang sehingga umumnya diperlakukan sebagai residu."
+      },
+      {
+        "question": "Apa yang sebaiknya dilakukan pada kardus bekas sebelum disetor ke bank sampah?",
+        "options": [
+          "Dibasahi agar lebih berat",
+          "Dibakar sebagian",
+          "Dicampur dengan sisa makanan",
+          "Dilipat dan dijaga tetap kering"
+        ],
+        "answer": 3,
+        "explanation": "Kardus yang kering dan terlipat rapi lebih mudah disimpan dan lebih dihargai oleh bank sampah atau pengepul."
+      },
+      {
+        "question": "Ampas kopi dan ampas teh termasuk jenis sampah apa?",
+        "options": [
+          "Organik",
+          "Anorganik",
+          "B3",
+          "Residu"
+        ],
+        "answer": 0,
+        "explanation": "Ampas kopi dan teh mudah terurai dan sangat baik untuk bahan kompos."
+      },
+      {
+        "question": "Lampu neon yang pecah sebaiknya ditangani dengan cara...",
+        "options": [
+          "Dibuang ke selokan",
+          "Dibungkus kertas tebal dan dikumpulkan sebagai sampah B3",
+          "Dicampur dengan sampah organik",
+          "Dibakar bersama daun kering"
+        ],
+        "answer": 1,
+        "explanation": "Sebagian lampu neon mengandung merkuri. Bungkus agar pecahannya aman, lalu kumpulkan bersama sampah B3."
+      },
+      {
+        "question": "Mengapa sampah anorganik sebaiknya dibilas sebelum disimpan?",
+        "options": [
+          "Agar terlihat baru",
+          "Agar bisa dimakan maggot",
+          "Agar tidak berbau dan lebih mudah didaur ulang",
+          "Agar lebih cepat membusuk"
+        ],
+        "answer": 2,
+        "explanation": "Sisa makanan pada kemasan menimbulkan bau dan menurunkan kualitas bahan daur ulang."
+      },
+      {
+        "question": "Tujuan utama memilah sampah di rumah adalah...",
+        "options": [
+          "Mengurangi sampah yang berakhir di TPA",
+          "Membuat tempat sampah lebih banyak",
+          "Agar sampah bisa dibakar",
+          "Agar petugas tidak perlu datang"
+        ],
+        "answer": 0,
+        "explanation": "Dengan memilah, sampah organik bisa diolah dan anorganik bisa didaur ulang, sehingga yang dibuang ke TPA hanya residu."
+      }
+    ]
+  },
+  {
+    "title": "Serba-serbi Kompos dan Sampah Organik",
+    "slug": "serba-serbi-kompos-dan-sampah-organik",
+    "description": "Seberapa jauh kamu mengenal cara mengolah sampah organik menjadi kompos, pakan maggot, dan eco-enzyme?",
+    "questions": [
+      {
+        "question": "Apa yang dimaksud dengan kompos?",
+        "options": [
+          "Plastik yang dilelehkan",
+          "Pupuk hasil penguraian bahan organik",
+          "Abu sisa pembakaran sampah",
+          "Cairan pembersih kimia"
+        ],
+        "answer": 1,
+        "explanation": "Kompos adalah pupuk yang terbentuk dari penguraian bahan organik oleh mikroba dan organisme kecil lainnya."
+      },
+      {
+        "question": "Mengapa sampah organik sebaiknya dicacah kecil sebelum dikompos?",
+        "options": [
+          "Agar lebih berat",
+          "Agar tidak terlihat",
+          "Agar lebih cepat terurai",
+          "Agar bisa dijual"
+        ],
+        "answer": 2,
+        "explanation": "Potongan kecil memiliki permukaan lebih luas sehingga mikroba lebih mudah dan cepat menguraikannya."
+      },
+      {
+        "question": "Jika kompos terlalu basah dan berbau, apa yang sebaiknya ditambahkan?",
+        "options": [
+          "Air",
+          "Minyak goreng",
+          "Plastik",
+          "Daun kering atau sekam"
+        ],
+        "answer": 3,
+        "explanation": "Bahan kering seperti daun kering, sekam, atau serbuk gergaji menyerap kelebihan air dan menyeimbangkan bahan basah."
+      },
+      {
+        "question": "Bahan berikut sebaiknya TIDAK dimasukkan ke kompos rumah tangga...",
+        "options": [
+          "Sisa makanan berminyak dan daging",
+          "Kulit buah",
+          "Ampas teh",
+          "Daun kering"
+        ],
+        "answer": 0,
+        "explanation": "Bahan berminyak dan daging lambat terurai, mudah berbau, dan mengundang hewan pengganggu."
+      },
+      {
+        "question": "Ciri kompos yang sudah matang adalah...",
+        "options": [
+          "Berbau busuk menyengat",
+          "Berwarna gelap, gembur, dan berbau seperti tanah",
+          "Masih terlihat potongan sayur utuh",
+          "Berwarna putih dan keras"
+        ],
+        "answer": 1,
+        "explanation": "Kompos matang berwarna cokelat kehitaman, teksturnya gembur, dan beraroma seperti tanah."
+      },
+      {
+        "question": "Metode Takakura menggunakan wadah berupa...",
+        "options": [
+          "Drum besi tertutup rapat",
+          "Lubang di dalam tanah",
+          "Keranjang berlubang dengan bantal sekam",
+          "Kantong plastik tertutup"
+        ],
+        "answer": 2,
+        "explanation": "Takakura memakai keranjang berlubang yang dilapisi kardus dan bantal sekam agar udara tetap mengalir."
+      },
+      {
+        "question": "Maggot BSF adalah...",
+        "options": [
+          "Jenis cacing tanah",
+          "Jamur pengurai",
+          "Bakteri dalam eco-enzyme",
+          "Larva lalat Black Soldier Fly"
+        ],
+        "answer": 3,
+        "explanation": "Maggot BSF adalah larva lalat Black Soldier Fly yang mampu menghabiskan sisa makanan dengan cepat."
+      },
+      {
+        "question": "Perbandingan bahan eco-enzyme yang umum digunakan (gula : kulit buah : air) adalah...",
+        "options": [
+          "1 : 3 : 10",
+          "3 : 1 : 10",
+          "1 : 1 : 1",
+          "10 : 3 : 1"
+        ],
+        "answer": 0,
+        "explanation": "Resep umum eco-enzyme memakai 1 bagian gula, 3 bagian kulit buah, dan 10 bagian air."
+      },
+      {
+        "question": "Berapa lama waktu fermentasi eco-enzyme yang umum dianjurkan?",
+        "options": [
+          "1 hari",
+          "1 minggu",
+          "Sekitar 3 bulan",
+          "2 tahun"
+        ],
+        "answer": 2,
+        "explanation": "Eco-enzyme umumnya difermentasi sekitar tiga bulan sebelum disaring dan digunakan."
+      },
+      {
+        "question": "Mengapa sampah organik di TPA menimbulkan masalah?",
+        "options": [
+          "Karena bisa dijual",
+          "Karena membusuk tanpa udara dan menghasilkan gas metana",
+          "Karena membuat tanah lebih subur",
+          "Karena cepat hilang"
+        ],
+        "answer": 1,
+        "explanation": "Sampah organik yang tertimbun tanpa udara menghasilkan gas metana yang memicu perubahan iklim dan bisa menyebabkan kebakaran."
+      }
+    ]
+  },
+  {
+    "title": "Waspada Sampah B3",
+    "slug": "waspada-sampah-b3",
+    "description": "Kenali sampah Bahan Berbahaya dan Beracun di rumah dan cara menanganinya dengan aman.",
+    "questions": [
+      {
+        "question": "B3 adalah singkatan dari...",
+        "options": [
+          "Bahan Bekas Berguna",
+          "Bahan Berbahaya dan Beracun",
+          "Barang Buangan Bersama",
+          "Bahan Baku Bangunan"
+        ],
+        "answer": 1,
+        "explanation": "B3 adalah singkatan dari Bahan Berbahaya dan Beracun, yaitu bahan yang dapat membahayakan kesehatan dan lingkungan."
+      },
+      {
+        "question": "Manakah yang termasuk sampah B3 rumah tangga?",
+        "options": [
+          "Kulit telur",
+          "Kardus bekas",
+          "Kaleng pembasmi serangga",
+          "Botol kaca bekas sirup"
+        ],
+        "answer": 2,
+        "explanation": "Kemasan pembasmi serangga masih bisa mengandung sisa racun sehingga termasuk sampah B3."
+      },
+      {
+        "question": "Cara yang benar menangani sampah B3 di rumah adalah...",
+        "options": [
+          "Dibakar di halaman",
+          "Dibuang ke sungai",
+          "Dicampur dengan sampah organik",
+          "Disimpan di wadah tertutup berlabel, lalu diserahkan ke titik pengumpulan"
+        ],
+        "answer": 3,
+        "explanation": "Sampah B3 perlu dipisahkan, disimpan aman, dan diserahkan ke pihak yang memiliki fasilitas penanganan khusus."
+      },
+      {
+        "question": "Mengapa kaleng aerosol bekas tidak boleh dibakar?",
+        "options": [
+          "Bisa meledak saat terkena panas",
+          "Karena bisa dijual mahal",
+          "Karena terlalu ringan",
+          "Karena tidak ada alasannya"
+        ],
+        "answer": 0,
+        "explanation": "Kaleng aerosol berisi gas bertekanan yang bisa meledak jika terkena panas atau api."
+      },
+      {
+        "question": "Apa yang sebaiknya dilakukan pada kutub baterai bekas sebelum disimpan?",
+        "options": [
+          "Dibasahi air",
+          "Ditutup dengan selotip",
+          "Dipukul agar pipih",
+          "Dijemur di bawah matahari"
+        ],
+        "answer": 1,
+        "explanation": "Menutup kutub baterai dengan selotip mencegah korsleting yang bisa memicu panas atau kebakaran."
+      },
+      {
+        "question": "Lampu neon atau lampu hemat energi termasuk B3 karena sebagian mengandung...",
+        "options": [
+          "Gula",
+          "Garam",
+          "Merkuri",
+          "Air"
+        ],
+        "answer": 2,
+        "explanation": "Sebagian lampu neon mengandung merkuri yang beracun jika terlepas ke udara atau lingkungan."
+      },
+      {
+        "question": "Oli bekas kendaraan sebaiknya...",
+        "options": [
+          "Dibuang ke selokan",
+          "Disiramkan ke tanaman",
+          "Dibakar",
+          "Ditampung dan diserahkan ke bengkel atau pengumpul resmi"
+        ],
+        "answer": 3,
+        "explanation": "Oli bekas dapat mencemari tanah dan air sehingga harus ditampung dan diserahkan ke pihak yang mengelolanya."
+      },
+      {
+        "question": "Jika tidak ada tempat penerimaan obat bekas, obat kedaluwarsa dapat dibuang dengan cara...",
+        "options": [
+          "Dikeluarkan dari kemasan, dicampur tanah atau ampas kopi, lalu dimasukkan ke plastik tertutup",
+          "Diberikan kepada tetangga",
+          "Dibuang utuh ke kloset",
+          "Disimpan selamanya di lemari"
+        ],
+        "answer": 0,
+        "explanation": "Mencampur obat dengan bahan lain dan membungkusnya rapat mengurangi risiko disalahgunakan atau tertelan."
+      },
+      {
+        "question": "Tanda pada kemasan yang menunjukkan produk berbahaya adalah...",
+        "options": [
+          "Gambar buah segar",
+          "Simbol peringatan seperti api atau tengkorak",
+          "Logo halal",
+          "Tanggal produksi"
+        ],
+        "answer": 1,
+        "explanation": "Simbol peringatan dan tulisan seperti \"berbahaya bila tertelan\" menandakan kemasan bekasnya perlu ditangani sebagai sampah B3."
+      },
+      {
+        "question": "Cara terbaik mengurangi sampah B3 di rumah adalah...",
+        "options": [
+          "Membeli cairan kimia sebanyak-banyaknya",
+          "Memakai baterai sekali pakai lebih sering",
+          "Memakai baterai isi ulang dan membeli produk kimia secukupnya",
+          "Membakar sampah B3 sedikit demi sedikit"
+        ],
+        "answer": 2,
+        "explanation": "Mengurangi dari sumbernya, misalnya dengan baterai isi ulang dan pembelian secukupnya, adalah cara paling efektif."
+      }
+    ]
+  }
+]

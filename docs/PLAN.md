@@ -36,53 +36,53 @@ Waktu yang tersedia: batas pengisian form 10 Desember 2026, pengumuman pemenang 
 - Selesai jika: `go run . serve --http=127.0.0.1:8095 --dir=./pb_data` jalan dan health mengembalikan 200.
 
 ### BE-2 · Koleksi & data referensi (butuh BE-1)
-- [ ] Migration koleksi: `users` (field `name`, `role`, `institution`, `active`), `institutions`, `articles`, `guides`, `quizzes`, `quiz_questions`, `challenges`, `innovations`. Semua field sesuai SPEC §4.
-- [ ] `labels.json`: kode → label untuk `types`, `aspects`, `stakeholders`, `regency`, kategori artikel. Teks label persis sama dengan opsi Google Form.
+- [x] Migration koleksi: `users` (field `name`, `role`, `institution`, `active`), `institutions`, `articles`, `guides`, `quizzes`, `quiz_questions`, `challenges`, `innovations`. Semua field sesuai SPEC §4.
+- [x] `labels.json`: kode → label untuk `types`, `aspects`, `stakeholders`, `regency`, kategori artikel. Teks label persis sama dengan opsi Google Form.
 - [ ] `migrations/data/pts.json` (87 PTS) dan migration seed `institutions`
-- [ ] `migrations/data/kecamatan.json` (56 kecamatan, `{name, regency, lat, lng}`). Titik diambil sekali dari Nominatim lalu dicek manual.
-- [ ] Index unik `innovations(lower(title), institution, district)` dan index `slug` unik di semua koleksi konten
-- [ ] Batas file: `photos` maksimum 6 file, 2 MB, mime jpg/png/webp. `cover` dan `step_images` maksimum 2 MB.
+- [x] `migrations/data/kecamatan.json` (56 kecamatan, `{name, regency, lat, lng}`). Titik diambil sekali dari Nominatim lalu dicek manual.
+- [x] Index unik `innovations(lower(title), institution, district)` dan index `slug` unik di semua koleksi konten
+- [x] Batas file: `photos` maksimum 6 file, 2 MB, mime jpg/png/webp. `cover` dan `step_images` maksimum 2 MB.
 - Selesai jika: DB baru → migrate → 87 institutions dan semua koleksi ada; `go test` memeriksa jumlah PTS dan kecamatan.
 
 ### BE-3 · Aturan akses & hook (butuh BE-2)
-- [ ] API rules sesuai SPEC §4 (publik: `published = true` atau `status = "terbit"`; operator: `institution = @request.auth.institution`; admin: `@request.auth.role = "admin"`)
-- [ ] Hook create/update `innovations` oleh operator: paksa `status = "menunggu"` dan `institution = auth.institution`; abaikan `featured`, `award`, `review_note`; isi `source = "dashboard"`
-- [ ] Hook: buat `slug` otomatis dari `title` (unik, tambah akhiran `-2`, `-3` jika bentrok) untuk semua koleksi konten
-- [ ] Hook auth: tolak login jika `active = false`
-- [ ] Operator tidak bisa menghapus inovasi berstatus `terbit`
-- [ ] `hooks_test.go` (`tests.NewTestApp`): operator A tidak bisa membaca atau mengubah draf PT B; status dipaksa `menunggu`; `award` dari operator diabaikan; user nonaktif gagal login; publik tidak melihat `menunggu`
+- [x] API rules sesuai SPEC §4 (publik: `published = true` atau `status = "terbit"`; operator: `institution = @request.auth.institution`; admin: `@request.auth.role = "admin"`)
+- [x] Hook create/update `innovations` oleh operator: paksa `status = "menunggu"` dan `institution = auth.institution`; abaikan `featured`, `award`, `review_note`; isi `source = "dashboard"`
+- [x] Hook: buat `slug` otomatis dari `title` (unik, tambah akhiran `-2`, `-3` jika bentrok) untuk semua koleksi konten
+- [x] Hook auth: tolak login jika `active = false`
+- [x] Operator tidak bisa menghapus inovasi berstatus `terbit`
+- [x] `hooks_test.go` (`tests.NewTestApp`): operator A tidak bisa membaca atau mengubah draf PT B; status dipaksa `menunggu`; `award` dari operator diabaikan; user nonaktif gagal login; publik tidak melihat `menunggu`
 - Selesai jika: semua test lulus.
 
 ### BE-4 · Endpoint statistik & peta (butuh BE-2)
-- [ ] `GET /api/edusampah/stats` → jumlah inovasi terbit, PTS, kecamatan, total KK, total selisih volume (kg/minggu). Hanya menghitung `terbit`. Cache di memori 5 menit.
-- [ ] `GET /api/edusampah/map` → array `{slug, title, institution, district, lat, lng, award}`. Jika `lat/lng` kosong, isi dengan titik tengah kecamatan.
-- [ ] Test kecil: inovasi tanpa koordinat mendapat titik kecamatan; inovasi `menunggu` tidak ikut.
+- [x] `GET /api/edusampah/stats` → jumlah inovasi terbit, PTS, kecamatan, total KK, total selisih volume (kg/minggu). Hanya menghitung `terbit`. Cache di memori 5 menit.
+- [x] `GET /api/edusampah/map` → array `{slug, title, institution, district, lat, lng, award}`. Jika `lat/lng` kosong, isi dengan titik tengah kecamatan.
+- [x] Test kecil: inovasi tanpa koordinat mendapat titik kecamatan; inovasi `menunggu` tidak ikut.
 - Selesai jika: kedua endpoint mengembalikan data benar dari seed dev.
 
 ### BE-5 · Import CSV Google Form (butuh BE-2)
-- [ ] `POST /api/edusampah/import-innovations` (khusus admin, multipart `file`, `dry_run`)
-- [ ] Mapping header sesuai SPEC §6 (trim dan lowercase). `Email Address` dan `Pernyataan` diabaikan; header tak dikenal menjadi peringatan.
-- [ ] Parser checkbox berdasarkan teks opsi dari `labels.json`; sisa teks masuk ke `*_other`
-- [ ] Parser angka bebas (`"±60 KK"` → 60, `"12,5"` → 12.5)
-- [ ] Timestamp `dd/mm/yyyy HH:MM:SS` → `form_submitted_at` dan `year`
-- [ ] Validasi PTS dan kecamatan (error), pasangan kab/kota–kecamatan (peringatan), dan URL
-- [ ] Duplikat dilewati; satu import dalam satu transaksi
-- [ ] Respons: `{valid, duplicate, errors:[{row, reason}], warnings:[{row, reason}], created}`
-- [ ] `testdata/form.csv` (header persis dari form, 6 baris rekaan) dan `importcsv_test.go` dengan kasus di SPEC §13
+- [x] `POST /api/edusampah/import-innovations` (khusus admin, multipart `file`, `dry_run`)
+- [x] Mapping header sesuai SPEC §6 (trim dan lowercase). `Email Address` dan `Pernyataan` diabaikan; header tak dikenal menjadi peringatan.
+- [x] Parser checkbox berdasarkan teks opsi dari `labels.json`; sisa teks masuk ke `*_other`
+- [x] Parser angka bebas (`"±60 KK"` → 60, `"12,5"` → 12.5)
+- [x] Timestamp `dd/mm/yyyy HH:MM:SS` → `form_submitted_at` dan `year`
+- [x] Validasi PTS dan kecamatan (error), pasangan kab/kota–kecamatan (peringatan), dan URL
+- [x] Duplikat dilewati; satu import dalam satu transaksi
+- [x] Respons: `{valid, duplicate, errors:[{row, reason}], warnings:[{row, reason}], created}`
+- [x] `testdata/form.csv` (header persis dari form, 6 baris rekaan) dan `importcsv_test.go` dengan kasus di SPEC §13
 - Selesai jika: test lulus; import CSV yang sama dua kali menghasilkan 0 baris baru di import kedua.
 
 ### BE-6 · Seed konten contoh (butuh BE-2)
-- [ ] `migrations/data/seed/articles.json` (5), `guides.json` (4), `quizzes.json` (3 kuis, 8–10 soal), `challenges.json` (3). Judul sesuai SPEC §11.
-- [ ] Migration seed hanya dijalankan jika koleksi masih kosong
+- [x] `migrations/data/seed/articles.json` (5), `guides.json` (4), `quizzes.json` (3 kuis, 8–10 soal), `challenges.json` (3). Judul sesuai SPEC §11.
+- [x] Migration seed hanya dijalankan jika koleksi masih kosong
 - Selesai jika: DB baru langsung berisi konten contoh. Isi ditandai "perlu ditinjau admin".
 
 ### BE-7 · Inovasi contoh khusus dev (butuh BE-2)
-- [ ] 3 inovasi "[Contoh] …" berstatus `terbit` (1 dengan `award`), hanya dimuat jika `EDUSAMPAH_DEV=1`
+- [x] 3 inovasi "[Contoh] …" berstatus `terbit` (1 dengan `award`), hanya dimuat jika `EDUSAMPAH_DEV=1`
 - Selesai jika: tidak ada data contoh di DB produksi.
 
 ### BE-8 · Dockerfile backend
-- [ ] Multi-stage: `golang` (`--platform=$BUILDPLATFORM`, `CGO_ENABLED=0 GOARCH=arm64`) → `gcr.io/distroless/static-debian12:nonroot`, binary di `/edusampah`, user 65532
-- [ ] `ENTRYPOINT ["/edusampah"]`
+- [x] Multi-stage: `golang` (`--platform=$BUILDPLATFORM`, `CGO_ENABLED=0 GOARCH=arm64`) → `gcr.io/distroless/static-debian12:nonroot`, binary di `/edusampah`, user 65532
+- [x] `ENTRYPOINT ["/edusampah"]`
 - Selesai jika: `docker buildx build --platform linux/arm64 --load backend/` sukses di laptop dan image < 50 MB.
 
 ---
