@@ -12,9 +12,9 @@ Deadlines: Google Form closes 2026-12-10 (public pages + CSV import ready before
 
 Rule: after finishing or pausing any task, update this section before ending the turn. Overwrite "Last" and "Next"; do not append history (git log has that). When the user asks "terakhir kerjain sampai mana", answer from this section first, then check `git log -5` and `git status` to confirm.
 
-- **Last (2026-12-04):** Backend BE-1 to BE-8 done on branch `backend` (`go test ./...` passes, arm64 image 26 MB). Collections, API rules and hooks, `/api/edusampah/{health,stats,map,import-innovations}`, content seed, dev sample innovations, Dockerfile.
+- **Last (2026-12-04):** Backend BE-1 to BE-8 done. Frontend FE-1 to FE-9 done (all public pages). Checkpoint C2 reached: verified with `svelte-check` (0 errors), headless screenshots at 390 px and 1280 px, and a Playwright run of the quiz/challenge/filter flows against the dev seed.
 - **In progress:** none.
-- **Next:** FE-1 (SvelteKit skeleton), then FE-2 onward.
+- **Next:** C2 review with the user, then FE-10 (login + dashboard guard) to FE-15.
 - **Blocked on user data (needed before the real CSV import):**
   - `backend/migrations/data/pts.json` is empty. It needs the 87 PTS names exactly as in the Google Form dropdown. After filling it, add a migration that calls `migrations.SeedInstitutions(app)` (the first migration only runs once per DB).
   - Option texts in `backend/labels.json` for `types`, `aspects` and `stakeholders` are drafts (only the `organik` aspect text is from the SPEC). Replace them with the exact form texts, or checkbox answers land in `*_other`.
@@ -25,6 +25,15 @@ Rule: after finishing or pausing any task, update this section before ending the
   - Multi-selects (`types`, `aspects`, `stakeholders`) and `docs_url` are not required in the schema: a "Lainnya"-only answer or an invalid link from the form must still import. The importer rejects a row with neither codes nor other text.
   - Operators may delete their own innovations unless `terbit` (PLAN BE-3), not "admin only" (SPEC §4 table).
   - Number fields cannot be null in PocketBase: `volume_*` = 0 means "not filled".
+
+## SvelteKit 3 notes
+
+The frontend uses SvelteKit 3 (newer than most training data):
+- Kit config lives in `vite.config.ts` (`sveltekit({ adapter, ... })`); there is no `svelte.config.js`.
+- `$lib` is replaced by package subpath imports: `import { pb } from '#lib/pb.ts'` (the `.ts` extension is required).
+- `goto(url, { replace: true, reset: false })` replaces the old `replaceState` / `noScroll` / `keepFocus` options.
+- `labels.json` is imported by relative path in `src/lib/labels.ts`; `server.fs.allow` lets Vite read it.
+- PocketBase filter on a multi-select field: `types:each ?= "x"` (exact element match). `types ?= "x"` does not match.
 
 ## Commands (planned, SPEC §8 — Makefile not written yet)
 

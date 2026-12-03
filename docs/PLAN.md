@@ -90,52 +90,52 @@ Waktu yang tersedia: batas pengisian form 10 Desember 2026, pengumuman pemenang 
 ## Frontend (`frontend/`)
 
 ### FE-1 · Kerangka SvelteKit
-- [ ] `npx sv create` (TypeScript, tanpa template tambahan), `@sveltejs/adapter-static` dengan `fallback: 'index.html'`, `ssr = false` di root layout
-- [ ] Dependency: `pocketbase` (JS SDK), `leaflet`
-- [ ] `vite.config.ts`: proxy `/api` → `http://127.0.0.1:8095`; alias `$labels` → `../backend/labels.json`
-- [ ] `src/lib/pb.ts`: `new PocketBase('/')`
+- [x] `npx sv create` (TypeScript, tanpa template tambahan), `@sveltejs/adapter-static` dengan `fallback: 'index.html'`, `ssr = false` di root layout
+- [x] Dependency: `pocketbase` (JS SDK), `leaflet`
+- [x] `vite.config.ts`: proxy `/api` → `http://127.0.0.1:8095`; alias `$labels` → `../backend/labels.json`
+- [x] `src/lib/pb.ts`: `new PocketBase('/')`
 - Selesai jika: `npm run dev` menampilkan halaman kosong yang sukses memanggil `/api/edusampah/health`.
 
 ### FE-2 · Layout & desain (butuh FE-1)
-- [ ] `app.css`: token warna SPEC §10, system font, reset ringan, kontainer 1100 px, grid kartu
-- [ ] Salin dan kecilkan logo dari `docs/` ke `static/logo/ubk.jpg` dan `static/logo/lldikti4.webp` (lebar maksimum 320 px)
-- [ ] Header: wordmark EduSampah (ikon daun SVG), navigasi (Materi, Panduan, Kuis, Tantangan, Inovasi, Peta), menu hamburger di mobile, logo mitra di desktop
-- [ ] Footer putih dengan garis hijau, teks "Didukung oleh" + logo UBK dan LLDIKTI Wilayah IV
-- [ ] Komponen kecil: `Card`, `Badge` (kategori dan award), `Empty`, `Pagination`, `FilterBar`
+- [x] `app.css`: token warna SPEC §10, system font, reset ringan, kontainer 1100 px, grid kartu
+- [x] Salin dan kecilkan logo dari `docs/` ke `static/logo/ubk.jpg` dan `static/logo/lldikti4.webp` (lebar maksimum 320 px)
+- [x] Header: wordmark EduSampah (ikon daun SVG), navigasi (Materi, Panduan, Kuis, Tantangan, Inovasi, Peta), menu hamburger di mobile, logo mitra di desktop
+- [x] Footer putih dengan garis hijau, teks "Didukung oleh" + logo UBK dan LLDIKTI Wilayah IV
+- [x] Komponen kecil: `Card`, `Badge` (kategori dan award), `Empty`, `Pagination`, `FilterBar`
 - Selesai jika: layout rapi di lebar 360 px dan 1280 px; kontras teks lolos AA.
 
 ### FE-3 · Beranda (butuh FE-2, BE-4)
-- [ ] Hero + ajakan (Kuis, Tantangan, Jelajah Inovasi)
-- [ ] Angka dari `/api/edusampah/stats`
-- [ ] 3 artikel terbaru, inovasi unggulan (`featured`), section "Inovasi Pemenang" (hanya jika ada `award`)
+- [x] Hero + ajakan (Kuis, Tantangan, Jelajah Inovasi)
+- [x] Angka dari `/api/edusampah/stats`
+- [x] 3 artikel terbaru, inovasi unggulan (`featured`), section "Inovasi Pemenang" (hanya jika ada `award`)
 
 ### FE-4 · Materi edukasi (butuh FE-2)
-- [ ] `/materi`: daftar, filter kategori, cari judul, pagination
-- [ ] `/materi/[slug]`: sampul, isi (HTML editor dari admin), artikel terkait
+- [x] `/materi`: daftar, filter kategori, cari judul, pagination
+- [x] `/materi/[slug]`: sampul, isi (HTML editor dari admin), artikel terkait
 
 ### FE-5 · Panduan (butuh FE-2)
-- [ ] `/panduan`, `/panduan/[slug]`: alat/bahan sebagai checklist, langkah bernomor dengan gambar
+- [x] `/panduan`, `/panduan/[slug]`: alat/bahan sebagai checklist, langkah bernomor dengan gambar
 
 ### FE-6 · Kuis (butuh FE-2)
-- [ ] `src/lib/progress.ts` (SPEC §12)
-- [ ] `/kuis`: daftar dan skor terbaik dari localStorage
-- [ ] `/kuis/[slug]`: satu soal per layar, umpan balik benar/salah + pembahasan, skor akhir, tombol ulang
+- [x] `src/lib/progress.ts` (SPEC §12)
+- [x] `/kuis`: daftar dan skor terbaik dari localStorage
+- [x] `/kuis/[slug]`: satu soal per layar, umpan balik benar/salah + pembahasan, skor akhir, tombol ulang
 - Selesai jika: skor terbaik tetap ada setelah reload.
 
 ### FE-7 · Tantangan (butuh FE-6)
-- [ ] `/tantangan`: daftar + progres saya
-- [ ] `/tantangan/[slug]`: tombol mulai, checklist per hari, badge saat semua hari selesai, tombol reset
+- [x] `/tantangan`: daftar + progres saya
+- [x] `/tantangan/[slug]`: tombol mulai, checklist per hari, badge saat semua hari selesai, tombol reset
 - Selesai jika: progres tetap ada setelah reload; hari berikutnya tidak bisa dicentang sebelum tanggalnya.
 
 ### FE-8 · Direktori inovasi (butuh FE-2)
-- [ ] `/inovasi`: filter jenis, aspek, kab/kota, kecamatan, PTS, Pemenang; cari judul; filter tersimpan di query string URL
-- [ ] `/inovasi/[slug]`: semua field SPEC §3.1 no. 6, galeri foto, selisih volume %, tombol "Lihat dokumentasi" dan "Lihat video", badge award
+- [x] `/inovasi`: filter jenis, aspek, kab/kota, kecamatan, PTS, Pemenang; cari judul; filter tersimpan di query string URL
+- [x] `/inovasi/[slug]`: semua field SPEC §3.1 no. 6, galeri foto, selisih volume %, tombol "Lihat dokumentasi" dan "Lihat video", badge award
 - Selesai jika: URL dengan filter bisa dibagikan dan membuka hasil yang sama.
 
 ### FE-9 · Peta (butuh FE-2, BE-4)
-- [ ] `/peta`: Leaflet + tile OSM, pusat Bandung Raya, data dari `/api/edusampah/map`
-- [ ] Kelompokkan marker per kecamatan (lingkaran berangka). Klik → daftar inovasi di kecamatan itu. Tanpa plugin cluster.
-- [ ] `/tentang`: halaman statis (SPEC §11)
+- [x] `/peta`: Leaflet + tile OSM, pusat Bandung Raya, data dari `/api/edusampah/map`
+- [x] Kelompokkan marker per kecamatan (lingkaran berangka). Klik → daftar inovasi di kecamatan itu. Tanpa plugin cluster.
+- [x] `/tentang`: halaman statis (SPEC §11)
 
 ### FE-10 · Login & guard dashboard (butuh FE-2, BE-3)
 - [ ] `/login`: `pb.collection('users').authWithPassword`, pesan error berbahasa Indonesia
