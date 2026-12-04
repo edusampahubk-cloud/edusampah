@@ -11,7 +11,7 @@ Perubahan v5: semua tugas direktori inovasi, peta, import CSV, akun operator, da
 Fase 0  Kerangka        BE-1, FE-1                        ✔
 Fase 1  Data & aturan   BE-2, BE-3, FE-2                  ✔
 Fase 2  Publik          FE-3 … FE-8                       ✔ (C2)
-Fase 3  Dashboard       FE-9 … FE-11
+Fase 3  Dashboard       FE-9 … FE-11                      ✔ (C3)
 Fase 4  Deploy          BE-4, FE-12, OPS-1 … OPS-4
 ```
 
@@ -55,16 +55,16 @@ Checkpoint:
 ### FE-8 · Tantangan + Tentang ✔
 
 ### FE-9 · Login & guard dashboard
-- [ ] `/login`: `pb.collection('users').authWithPassword`, pesan error berbahasa Indonesia
-- [ ] Layout `/dashboard`: redirect ke `/login` jika belum login; menu; tombol keluar
+- [x] `/login`: `pb.collection('users').authWithPassword`, pesan error berbahasa Indonesia
+- [x] Layout `/dashboard`: redirect ke `/login` jika belum login; menu; tombol keluar
 
 ### FE-10 · CRUD konten
-- [ ] Materi (editor rich text), contoh pengolahan (daftar bahan/hasil/manfaat, pilih panduan), panduan (editor langkah + gambar), kuis (editor soal, urutan), tantangan (tugas harian)
-- [ ] Upload gambar: resize di browser ke lebar maksimum 1600 px webp sebelum unggah
-- [ ] Tombol terbit/sembunyikan
+- [x] Materi (editor rich text), contoh pengolahan (daftar bahan/hasil/manfaat, pilih panduan), panduan (editor langkah + gambar), kuis (editor soal, urutan), tantangan (tugas harian)
+- [x] Upload gambar: resize di browser ke lebar maksimum 1600 px webp sebelum unggah
+- [x] Tombol terbit/sembunyikan
 
 ### FE-11 · Akun admin
-- [ ] Buat (email, nama, password awal), nonaktifkan, reset password
+- [x] Buat (email, nama, password awal), nonaktifkan, reset password
 
 ### FE-12 · Dockerfile frontend + nginx
 - [ ] `nginx/default.conf` (proxy `/api/`, blok `/_/`, SPA fallback, cache aset, header keamanan)
