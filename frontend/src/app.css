@@ -96,3 +96,13 @@ label { font-weight: 600; font-size: 0.95rem; }
 .prose { max-width: 720px; }
 .prose img { border-radius: var(--radius); }
 .prose h2 { margin-top: 2rem; }
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.show { opacity: 1; transform: none; }
+a.card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s; }
+a.card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgb(0 0 0 / 0.1); }
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation: none !important; transition: none !important; }
+	.reveal { opacity: 1; transform: none; }
+}
