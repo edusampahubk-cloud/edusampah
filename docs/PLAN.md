@@ -74,18 +74,23 @@ Checkpoint:
 
 ## Deploy (`deploy/`, `Makefile`)
 
-### OPS-1 · Compose & Makefile
-- [x] `deploy/docker-compose.yml` sesuai SPEC §9; `Makefile`: `dev`, `test`, `build`, `ship`, `deploy`
-- [x] Uji lokal compose dengan image amd64
+### OPS-1 · Compose & Makefile ✔
+- [x] `deploy/docker-compose.yml` sesuai SPEC §9; `Makefile`: `dev`, `test`, `build`, `ship`, `deploy`, `local`
+- [x] Uji lokal compose dengan image amd64 (trace ujung ke ujung: publik, kuis, tantangan, admin, upload, nonaktif, `/_/` 404)
 
-### OPS-2 · Persiapan Pi (sekali)
-- [ ] `/mnt/ssd/edusampah/pb_data` milik 65532; `~/docker/edusampah/`; port 8092 dan 8093 masih kosong
+### OPS-2 · Persiapan Pi (sekali) ✔
+- [x] `/mnt/ssd/edusampah/pb_data` milik 65532; `~/docker/edusampah/`; port 8092 dan 8093 masih kosong
 
 ### OPS-3 · Rilis pertama
-- [ ] `make build ship deploy`; superuser + admin pertama lewat SSH tunnel `/_/`; backup harian; Cloudflare Public Hostname
+- [x] `make build ship deploy` (rilis `e5cf70e`)
+- [x] Backup harian 03:00, simpan 7 (migrasi `3_settings.go`, bersama trusted proxy `CF-Connecting-IP` dan rate limit)
+- [ ] Superuser + admin pertama lewat SSH tunnel `/_/` (kredensial dipilih pemilik)
+- [ ] Cloudflare Public Hostname `edusampah.zipzip.my.id` → `HTTP` → `localhost:8092`
 
 ### OPS-4 · Verifikasi live
-- [ ] HTTPS dari HP; `/_/` 404 dari luar; RAM backend < 100 MB dan web < 20 MB; uji rollback
+- [x] Di Pi: `/_/` 404 lewat web; RAM backend 28 MB, web 18 MB; rollback ke tag lama dan kembali lancar
+- [ ] HTTPS dari HP setelah hostname Cloudflare aktif
+- Catatan: Pi boot dengan `cgroup_disable=memory`, jadi `mem_limit` di compose tidak berlaku. Mengaktifkannya butuh ubah `/boot/firmware/cmdline.txt` + reboot (memengaruhi semua layanan di Pi), jadi tidak dilakukan.
 
 ---
 

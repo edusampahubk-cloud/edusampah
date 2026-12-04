@@ -12,9 +12,9 @@ v5 (2026-12-04, user decision): the innovation directory, map, Google Form CSV i
 
 Rule: after finishing or pausing any task, update this section before ending the turn. Overwrite "Last" and "Next"; do not append history (git log has that). When the user asks "terakhir kerjain sampai mana", answer from this section first, then check `git log -5` and `git status` to confirm.
 
-- **Last (2026-12-04):** FE-12 + OPS-1 done. `frontend/Dockerfile` (root context, `frontend/Dockerfile.dockerignore`), `frontend/nginx/default.conf`, `deploy/docker-compose.yml`, `Makefile`. `make local` tested with amd64 images: pages 200, `/_/` 404, security and cache headers OK, RAM web 12 MB / backend 12 MB. arm64 images build.
+- **Last (2026-12-04):** Deployed to the Pi, release `e5cf70e` (`~/docker/edusampah/.env` holds the tag). End-to-end trace passed locally and read-only on the Pi; rollback tested. `3_settings.go` sets daily backup, `CF-Connecting-IP` trusted proxy and rate limits.
 - **In progress:** none.
-- **Next:** OPS-2 to OPS-4 on the Pi (`make build ship deploy`, superuser, Cloudflare hostname). Needs the user's go-ahead. Seed content still needs admin review before public release.
+- **Next:** user creates the superuser (`docker compose exec backend /edusampah superuser upsert EMAIL PASS`) and first admin via SSH tunnel `/_/`, adds the Cloudflare Public Hostname, then HTTPS check from a phone. Seed content still needs admin review. Pi has `cgroup_disable=memory`, so compose memory limits are not enforced.
 - **Dev tip:** `vite preview` dies when `npm run build` replaces `build/`. Stop the preview, build, then start it again.
 
 ## SvelteKit 3 notes
