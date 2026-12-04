@@ -12,9 +12,9 @@ v5 (2026-12-04, user decision): the innovation directory, map, Google Form CSV i
 
 Rule: after finishing or pausing any task, update this section before ending the turn. Overwrite "Last" and "Next"; do not append history (git log has that). When the user asks "terakhir kerjain sampai mana", answer from this section first, then check `git log -5` and `git status` to confirm.
 
-- **Last (2026-12-04):** Dashboard FE-9 to FE-11 done (checkpoint C3). `/login`; `/dashboard` guard with `authRefresh`; one generic list page and one generic editor for all 5 content types, driven by `src/lib/admin.ts`; rich text on contenteditable; list, steps (with step images) and quiz-question editors; covers resized to WebP in the browser; `/dashboard/admin` to create, deactivate and reset admins. Verified end to end with Playwright.
+- **Last (2026-12-04):** FE-12 + OPS-1 done. `frontend/Dockerfile` (root context, `frontend/Dockerfile.dockerignore`), `frontend/nginx/default.conf`, `deploy/docker-compose.yml`, `Makefile`. `make local` tested with amd64 images: pages 200, `/_/` 404, security and cache headers OK, RAM web 12 MB / backend 12 MB. arm64 images build.
 - **In progress:** none.
-- **Next:** FE-12 (frontend Dockerfile + nginx) and OPS-1 (compose + Makefile, local test). Then OPS-2 to OPS-4 on the Pi, which need the user's go-ahead.
+- **Next:** OPS-2 to OPS-4 on the Pi (`make build ship deploy`, superuser, Cloudflare hostname). Needs the user's go-ahead. Seed content still needs admin review before public release.
 - **Dev tip:** `vite preview` dies when `npm run build` replaces `build/`. Stop the preview, build, then start it again.
 
 ## SvelteKit 3 notes
@@ -28,7 +28,7 @@ The frontend uses SvelteKit 3 (newer than most training data):
 
 ## Commands
 
-Makefile is not written yet (OPS-1). Until then:
+`make test` (go test + svelte-check), `make build` (arm64 images, tag = git short SHA), `make ship deploy` (to the Pi), `make local` (amd64 compose test on :8092, data in /tmp/edusampah-data). Raw commands:
 
 ```bash
 cd backend && go run . serve --http=127.0.0.1:8095 --dir=./pb_data   # backend (dev; migrations + seed run on first start)

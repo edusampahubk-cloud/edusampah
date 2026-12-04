@@ -1,0 +1,27 @@
+name: edusampah
+services:
+  backend:
+    image: edusampah-backend:${EDUSAMPAH_TAG:-latest}
+    command: ["serve", "--http=0.0.0.0:8090", "--dir=/pb_data"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment: { TZ: Asia/Jakarta }
+    volumes:
+      - ${EDUSAMPAH_DATA:-/mnt/ssd/edusampah/pb_data}:/pb_data # SQLite + uploads + backups; owner UID 65532
+    ports:
+      - "127.0.0.1:8093:8090" # superuser /_/ via SSH tunnel only
+    deploy: { resources: { limits: { memory: 256m } } }
+
+  web:
+    image: edusampah-web:${EDUSAMPAH_TAG:-latest}
+    restart: unless-stopped
+    depends_on: [backend]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:8092:8080" # Cloudflare Tunnel target
+    deploy: { resources: { limits: { memory: 64m } } }

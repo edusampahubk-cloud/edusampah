@@ -67,16 +67,16 @@ Checkpoint:
 - [x] Buat (email, nama, password awal), nonaktifkan, reset password
 
 ### FE-12 · Dockerfile frontend + nginx
-- [ ] `nginx/default.conf` (proxy `/api/`, blok `/_/`, SPA fallback, cache aset, header keamanan)
-- [ ] Multi-stage `node` → `nginxinc/nginx-unprivileged:alpine`, context root repo
+- [x] `nginx/default.conf` (proxy `/api/`, blok `/_/`, SPA fallback, cache aset, header keamanan)
+- [x] Multi-stage `node` → `nginxinc/nginx-unprivileged:alpine`, context root repo
 
 ---
 
 ## Deploy (`deploy/`, `Makefile`)
 
 ### OPS-1 · Compose & Makefile
-- [ ] `deploy/docker-compose.yml` sesuai SPEC §9; `Makefile`: `dev`, `test`, `build`, `ship`, `deploy`
-- [ ] Uji lokal compose dengan image amd64
+- [x] `deploy/docker-compose.yml` sesuai SPEC §9; `Makefile`: `dev`, `test`, `build`, `ship`, `deploy`
+- [x] Uji lokal compose dengan image amd64
 
 ### OPS-2 · Persiapan Pi (sekali)
 - [ ] `/mnt/ssd/edusampah/pb_data` milik 65532; `~/docker/edusampah/`; port 8092 dan 8093 masih kosong
