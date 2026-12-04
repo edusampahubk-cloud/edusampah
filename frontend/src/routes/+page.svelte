@@ -1,87 +1,108 @@
 <script lang="ts">
-	import InnovationCard from '#lib/components/InnovationCard.svelte';
+	import MethodCard from '#lib/components/MethodCard.svelte';
 	import { fileUrl } from '#lib/pb.ts';
 	import { label } from '#lib/labels.ts';
 
 	let { data } = $props();
-	const fmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
-	const stats = $derived(
-		data.stats
-			? [
-					[data.stats.innovations, 'inovasi'],
-					[data.stats.institutions, 'perguruan tinggi'],
-					[data.stats.districts, 'kecamatan'],
-					[data.stats.households, 'KK penerima manfaat'],
-					[data.stats.reduced_kg_per_week, 'kg/minggu sampah ke TPS berkurang']
-				]
-			: []
-	);
+	const eco = $derived(data.ecoEnzyme);
+
+	const types = [
+		{ code: 'organik', title: 'Organik', desc: 'Mudah membusuk. Bisa diolah jadi kompos, eco-enzyme, atau pakan maggot.', eg: 'sisa sayur, kulit buah, daun' },
+		{ code: 'anorganik', title: 'Anorganik', desc: 'Sulit terurai, tetapi banyak yang bisa didaur ulang atau ditabung di bank sampah.', eg: 'botol plastik, kardus, kaleng' },
+		{ code: 'b3', title: 'B3', desc: 'Bahan berbahaya dan beracun. Simpan terpisah dan serahkan ke fasilitas khusus.', eg: 'baterai, lampu, obat kedaluwarsa' },
+		{ code: 'residu', title: 'Residu', desc: 'Sisa yang tidak bisa diolah lagi. Kurangi sebisa mungkin.', eg: 'popok, puntung rokok, tisu kotor' }
+	];
 </script>
 
 <section class="hero">
 	<div class="container">
-		<p class="eyebrow">KKN Tematik Sampah Tuntas 2026 · Bandung Raya</p>
-		<h1>Pilah sampah dari rumah, mulai hari ini.</h1>
-		<p class="lead">Pelajari cara memilah dan mengolah sampah, uji pemahamanmu lewat kuis, ikuti tantangan aksi, dan temukan inovasi warga bersama mahasiswa KKN.</p>
+		<p class="eyebrow">Edukasi pengelolaan sampah rumah tangga</p>
+		<h1>Sampah dari rumahmu bisa jadi sesuatu yang berguna.</h1>
+		<p class="lead">
+			Kenali jenis sampah, pelajari cara memilah, lihat contoh pengolahannya, dari kompos hingga eco-enzyme, lalu praktikkan lewat panduan,
+			kuis, dan tantangan aksi.
+		</p>
 		<div class="btn-row">
-			<a class="btn" href="/kuis">Main kuis</a>
+			<a class="btn" href="/pengolahan">Lihat contoh pengolahan</a>
+			<a class="btn btn-outline" href="/kuis">Main kuis</a>
 			<a class="btn btn-outline" href="/tantangan">Ikut tantangan</a>
-			<a class="btn btn-outline" href="/inovasi">Jelajah inovasi</a>
 		</div>
 	</div>
 </section>
 
-{#if stats.length}
-	<section class="container stats" aria-label="Ringkasan angka">
-		{#each stats as [n, text] (text)}
-			<div class="stat"><strong>{fmt.format(Number(n))}</strong><span>{text}</span></div>
-		{/each}
-	</section>
-{/if}
+<section class="section">
+	<div class="container">
+		<h2>Kenali 4 jenis sampah</h2>
+		<p class="muted">Langkah pertama mengolah sampah adalah memilahnya sejak dari rumah.</p>
+		<div class="types">
+			{#each types as t (t.code)}
+				<a class="type type-{t.code}" href="/materi?kategori={t.code}">
+					<strong>{t.title}</strong>
+					<span>{t.desc}</span>
+					<span class="muted small">Contoh: {t.eg}</span>
+				</a>
+			{/each}
+		</div>
+	</div>
+</section>
 
-{#if data.winners.length}
-	<section class="section">
-		<div class="container">
-			<h2>🏆 Inovasi Pemenang</h2>
-			<div class="grid">
-				{#each data.winners as item (item.id)}<InnovationCard {item} />{/each}
+{#if eco}
+	<section class="section section-hijau">
+		<div class="container eco">
+			<div>
+				<span class="badge badge-organik">Sorotan</span>
+				<h2>Eco-enzyme: kulit buah jadi cairan serbaguna</h2>
+				<p>{eco.summary}</p>
+				<div class="ratio" aria-label="Perbandingan bahan eco-enzyme 1 gula, 3 kulit buah atau sayur, 10 air">
+					<div style="flex: 1"><strong>1</strong><span>gula merah / molase</span></div>
+					<div style="flex: 3"><strong>3</strong><span>kulit buah & sayur segar</span></div>
+					<div style="flex: 10"><strong>10</strong><span>air</span></div>
+				</div>
+				<p class="muted small">Difermentasi dalam wadah tertutup sekitar 3 bulan.</p>
+				<div class="btn-row">
+					<a class="btn" href="/pengolahan/{eco.slug}">Pelajari eco-enzyme</a>
+					{#if eco.expand?.guide}<a class="btn btn-outline" href="/panduan/{eco.expand.guide.slug}">Panduan membuat</a>{/if}
+					<a class="btn btn-outline" href="/kuis/mengenal-eco-enzyme">Kuis eco-enzyme</a>
+				</div>
 			</div>
 		</div>
 	</section>
 {/if}
 
-{#if data.featured.length}
+{#if data.methods.length}
+	<section class="section">
+		<div class="container">
+			<h2>Contoh pengolahan sampah</h2>
+			<div class="grid">
+				{#each data.methods as m (m.id)}<MethodCard {m} />{/each}
+			</div>
+			<p><a href="/pengolahan">Lihat semua contoh pengolahan →</a></p>
+		</div>
+	</section>
+{/if}
+
+{#if data.articles.length}
 	<section class="section section-hijau">
 		<div class="container">
-			<h2>Inovasi unggulan</h2>
+			<h2>Materi terbaru</h2>
 			<div class="grid">
-				{#each data.featured as item (item.id)}<InnovationCard {item} />{/each}
+				{#each data.articles as a (a.id)}
+					<a class="card" href="/materi/{a.slug}">
+						{#if a.cover}<img class="card-img" src={fileUrl(a, a.cover, '600x0')} alt="" loading="lazy" />{/if}
+						<div class="card-body">
+							<span><span class="badge badge-{a.category}">{label('category', a.category)}</span></span>
+							<h3>{a.title}</h3>
+							<p class="muted">{a.excerpt}</p>
+						</div>
+					</a>
+				{/each}
 			</div>
-			<p><a href="/inovasi">Lihat semua inovasi →</a></p>
+			<p><a href="/materi">Semua materi →</a></p>
 		</div>
 	</section>
 {/if}
 
 <section class="section">
-	<div class="container">
-		<h2>Materi terbaru</h2>
-		<div class="grid">
-			{#each data.articles as a (a.id)}
-				<a class="card" href="/materi/{a.slug}">
-					{#if a.cover}<img class="card-img" src={fileUrl(a, a.cover, '600x0')} alt="" loading="lazy" />{/if}
-					<div class="card-body">
-						<span><span class="badge badge-{a.category}">{label('category', a.category)}</span></span>
-						<h3>{a.title}</h3>
-						<p class="muted">{a.excerpt}</p>
-					</div>
-				</a>
-			{/each}
-		</div>
-		<p><a href="/materi">Semua materi →</a></p>
-	</div>
-</section>
-
-<section class="section section-hijau">
 	<div class="container cta">
 		<div>
 			<h2>Siap beraksi?</h2>
@@ -97,9 +118,27 @@
 <style>
 	.hero { background: linear-gradient(160deg, var(--hijau-50), var(--hijau-100)); padding: 3rem 0; }
 	.eyebrow { font-weight: 600; color: var(--hijau-800); margin: 0; }
-	.lead { font-size: 1.1rem; max-width: 640px; }
-	.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-top: -1.5rem; }
-	.stat { background: #fff; border-radius: var(--radius); box-shadow: var(--bayangan); padding: 1rem; display: flex; flex-direction: column; border-top: 4px solid var(--hijau-500); }
-	.stat strong { font-size: 1.7rem; color: var(--hijau-800); }
+	.lead { font-size: 1.1rem; max-width: 680px; }
+	.small { font-size: 0.9rem; }
+	.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+	.type {
+		display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem; border-radius: var(--radius);
+		border: 1px solid var(--garis); border-top: 6px solid; text-decoration: none; color: var(--teks); background: #fff; box-shadow: var(--bayangan);
+	}
+	.type strong { font-size: 1.15rem; }
+	.type-organik { border-top-color: var(--hijau-500); }
+	.type-anorganik { border-top-color: var(--biru); }
+	.type-b3 { border-top-color: var(--bahaya); }
+	.type-residu { border-top-color: var(--abu); }
+	.eco { max-width: 820px; }
+	.ratio { display: flex; gap: 4px; margin: 1rem 0 0.5rem; min-height: 72px; }
+	.ratio div {
+		display: flex; flex-direction: column; justify-content: center; padding: 0.4rem 0.5rem; border-radius: 8px; min-width: 0;
+		background: #fff; border: 2px solid var(--hijau-300); font-size: 0.8rem; line-height: 1.2;
+	}
+	.ratio div:nth-child(1) { background: #f3e0c7; border-color: #d7b48a; min-width: 96px; }
+	.ratio div:nth-child(2) { background: #fff3cd; border-color: var(--peringatan); }
+	.ratio div:nth-child(3) { background: #e3f2fd; border-color: #90caf9; }
+	.ratio strong { font-size: 1.4rem; }
 	.cta { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
 </style>

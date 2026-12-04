@@ -349,5 +349,122 @@
         "explanation": "Mengurangi dari sumbernya, misalnya dengan baterai isi ulang dan pembelian secukupnya, adalah cara paling efektif."
       }
     ]
+  },
+  {
+    "title": "Mengenal Eco-Enzyme",
+    "slug": "mengenal-eco-enzyme",
+    "description": "Seberapa paham kamu tentang eco-enzyme? Uji pengetahuanmu mulai dari bahan, cara membuat, sampai cara memakainya dengan aman.",
+    "questions": [
+      {
+        "question": "Eco-enzyme adalah...",
+        "options": [
+          "Obat herbal dari kulit buah",
+          "Cairan hasil fermentasi kulit buah atau sayur segar, gula, dan air",
+          "Pupuk kimia buatan pabrik",
+          "Sabun cuci yang dibuat dari minyak jelantah"
+        ],
+        "answer": 1,
+        "explanation": "Eco-enzyme dibuat dengan memfermentasi kulit buah atau sayur segar bersama gula merah dan air selama sekitar tiga bulan. Cairan ini bukan obat."
+      },
+      {
+        "question": "Dengan perbandingan 1 : 3 : 10, jika memakai 1 liter air, berapa gula merah dan kulit buah yang dibutuhkan?",
+        "options": [
+          "100 gram gula dan 300 gram kulit buah",
+          "300 gram gula dan 100 gram kulit buah",
+          "1 kg gula dan 3 kg kulit buah",
+          "10 gram gula dan 30 gram kulit buah"
+        ],
+        "answer": 0,
+        "explanation": "Perbandingannya 1 bagian gula, 3 bagian kulit buah, dan 10 bagian air. Untuk 1 liter air, dibutuhkan sekitar 100 gram gula dan 300 gram kulit buah."
+      },
+      {
+        "question": "Bahan mana yang TIDAK boleh dimasukkan ke dalam eco-enzyme?",
+        "options": [
+          "Kulit jeruk",
+          "Kulit nanas",
+          "Sisa ikan goreng",
+          "Kulit pepaya"
+        ],
+        "answer": 2,
+        "explanation": "Daging, ikan, minyak, dan makanan matang mudah busuk dan mengundang belatung. Gunakan hanya kulit buah dan sisa sayur yang masih segar."
+      },
+      {
+        "question": "Wadah yang dianjurkan untuk membuat eco-enzyme adalah...",
+        "options": [
+          "Toples kaca tertutup rapat",
+          "Ember tanpa tutup",
+          "Kantong kresek",
+          "Wadah plastik bertutup rapat dengan mulut lebar"
+        ],
+        "answer": 3,
+        "explanation": "Wadah plastik lebih aman karena gas hasil fermentasi bisa membuat wadah kaca retak atau pecah. Tutup rapat mencegah lalat masuk."
+      },
+      {
+        "question": "Mengapa wadah eco-enzyme hanya diisi sekitar 60–80 persen?",
+        "options": [
+          "Agar ada ruang untuk gas hasil fermentasi",
+          "Agar lebih hemat gula",
+          "Agar cairan cepat menguap",
+          "Agar mudah dijemur"
+        ],
+        "answer": 0,
+        "explanation": "Fermentasi menghasilkan gas. Ruang kosong di bagian atas mencegah tutup menggembung atau cairan meluap."
+      },
+      {
+        "question": "Apa yang perlu dilakukan pada minggu-minggu awal fermentasi?",
+        "options": [
+          "Menambahkan air setiap hari",
+          "Membuka tutup sebentar untuk membuang gas, lalu menutupnya kembali",
+          "Mengaduk dengan tangan tanpa sarung tangan",
+          "Menjemur wadah di bawah sinar matahari"
+        ],
+        "answer": 1,
+        "explanation": "Pada minggu-minggu awal gas terbentuk cukup banyak, jadi tutup perlu dibuka sebentar setiap satu atau dua hari agar gas keluar."
+      },
+      {
+        "question": "Di mana sebaiknya wadah eco-enzyme disimpan selama fermentasi?",
+        "options": [
+          "Di atas kompor agar hangat",
+          "Di bawah terik matahari",
+          "Di tempat sejuk dan teduh, tidak terkena sinar matahari langsung",
+          "Di dalam lemari pendingin"
+        ],
+        "answer": 2,
+        "explanation": "Eco-enzyme sebaiknya disimpan di tempat sejuk, teduh, dan tidak terkena sinar matahari langsung selama sekitar tiga bulan."
+      },
+      {
+        "question": "Muncul lapisan putih tipis di permukaan cairan eco-enzyme. Artinya...",
+        "options": [
+          "Eco-enzyme pasti gagal dan harus dibuang",
+          "Ada racun berbahaya di dalamnya",
+          "Gula terlalu sedikit sehingga harus ditambah air",
+          "Umumnya wajar dan bagian dari proses fermentasi"
+        ],
+        "answer": 3,
+        "explanation": "Lapisan putih umumnya wajar. Yang perlu diwaspadai adalah jamur hitam, belatung, atau bau busuk menyengat."
+      },
+      {
+        "question": "Ciri eco-enzyme yang berhasil adalah...",
+        "options": [
+          "Berwarna cokelat dan beraroma asam segar seperti buah fermentasi",
+          "Berwarna hitam pekat dan berbau busuk",
+          "Penuh jamur hitam di permukaan",
+          "Berbau seperti bensin"
+        ],
+        "answer": 0,
+        "explanation": "Eco-enzyme yang baik berwarna cokelat dan beraroma asam segar. Jamur hitam yang terus meluas dan bau busuk menandakan proses tidak berhasil."
+      },
+      {
+        "question": "Cara memakai eco-enzyme yang aman adalah...",
+        "options": [
+          "Diminum setiap pagi agar sehat",
+          "Dioleskan langsung ke luka",
+          "Diencerkan dengan air untuk mengepel lantai atau menyiram tanaman",
+          "Dicampur dengan cairan pemutih agar lebih kuat"
+        ],
+        "answer": 2,
+        "explanation": "Eco-enzyme selalu diencerkan sebelum dipakai, misalnya untuk mengepel lantai atau menyiram tanaman. Eco-enzyme bukan obat, jangan diminum atau dioleskan ke luka, dan jangan dicampur dengan pemutih."
+      }
+    ]
   }
 ]

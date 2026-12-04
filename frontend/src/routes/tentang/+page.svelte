@@ -1,27 +1,24 @@
-<svelte:head><title>Tentang Program · EduSampah</title></svelte:head>
+<svelte:head><title>Tentang · EduSampah</title></svelte:head>
 
 <main class="container prose">
 	<h1>Tentang EduSampah</h1>
 	<p>
-		EduSampah adalah website edukasi pengelolaan sampah untuk masyarakat. Di sini kamu bisa belajar memilah dan mengolah sampah rumah tangga,
-		menguji pemahaman lewat kuis, mengikuti tantangan aksi sederhana, dan menjelajahi inovasi pengelolaan sampah dari kegiatan KKN.
+		EduSampah adalah website edukasi pengelolaan sampah untuk masyarakat. Di sini kamu bisa mengenal jenis-jenis sampah, belajar cara
+		memilah, melihat contoh pengolahan sampah seperti kompos, eco-enzyme, dan maggot BSF, lalu mempraktikkannya lewat panduan langkah demi
+		langkah, kuis, dan tantangan aksi sederhana.
 	</p>
 
-	<h2>Program GRADASI KKN Tematik Sampah Tuntas 2026</h2>
+	<h2>Mengapa edukasi sampah?</h2>
 	<p>
-		Dalam KKN Tematik Sampah Tuntas 2026, mahasiswa dari perguruan tinggi swasta di bawah LLDIKTI Wilayah IV mengembangkan inovasi
-		pengelolaan sampah bersama warga. Inovasi tersebut didata, lalu ditampilkan di EduSampah agar bisa menjadi sumber belajar dan
-		inspirasi bagi wilayah lain.
+		Sebagian besar sampah rumah tangga sebenarnya bisa dipilah dan diolah sendiri. Sisa dapur bisa menjadi kompos atau eco-enzyme, dan
+		kemasan bersih bisa ditabung di bank sampah. Semakin banyak yang diolah dari rumah, semakin sedikit sampah yang menumpuk di TPS.
 	</p>
 
-	<h2>Wilayah sasaran</h2>
-	<ul>
-		<li>Kota Bandung</li>
-		<li>Kabupaten Bandung</li>
-		<li>Kabupaten Bandung Barat</li>
-		<li>Kota Cimahi</li>
-		<li>Kabupaten Sumedang</li>
-	</ul>
+	<h2>Program KKN Tematik Sampah Tuntas 2026</h2>
+	<p>
+		EduSampah dikembangkan dalam rangka KKN Tematik Sampah Tuntas 2026 bersama perguruan tinggi di bawah LLDIKTI Wilayah IV, untuk warga
+		Kota Bandung, Kabupaten Bandung, Kabupaten Bandung Barat, Kota Cimahi, dan Kabupaten Sumedang.
+	</p>
 
 	<h2>Didukung oleh</h2>
 	<div class="logos">

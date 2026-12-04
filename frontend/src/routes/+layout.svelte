@@ -8,11 +8,10 @@
 
 	const nav = [
 		['/materi', 'Materi'],
+		['/pengolahan', 'Pengolahan'],
 		['/panduan', 'Panduan'],
 		['/kuis', 'Kuis'],
-		['/tantangan', 'Tantangan'],
-		['/inovasi', 'Inovasi'],
-		['/peta', 'Peta']
+		['/tantangan', 'Tantangan']
 	];
 	const isDashboard = $derived(page.url.pathname.startsWith('/dashboard') || page.url.pathname === '/login');
 
@@ -25,7 +24,7 @@
 <svelte:head>
 	<link rel="icon" href="/favicon.svg" />
 	<title>EduSampah — Edukasi Pengelolaan Sampah</title>
-	<meta name="description" content="Belajar memilah dan mengolah sampah, serta jelajahi inovasi KKN Tematik Sampah Tuntas 2026 di Bandung Raya." />
+	<meta name="description" content="Belajar memilah dan mengolah sampah rumah tangga: kompos, eco-enzyme, maggot BSF, bank sampah, dan lainnya. Lengkap dengan panduan, kuis, dan tantangan aksi." />
 </svelte:head>
 
 <a class="sr-only" href="#isi">Langsung ke isi</a>
@@ -66,7 +65,7 @@
 		<div class="container foot">
 			<div>
 				<strong>EduSampah</strong>
-				<p class="muted">Edukasi pengelolaan sampah dan direktori inovasi KKN Tematik Sampah Tuntas 2026 di Bandung Raya.</p>
+				<p class="muted">Belajar memilah dan mengolah sampah rumah tangga, dari dapur sendiri.</p>
 				<p><a href="/tentang">Tentang program</a> · <a href="/login">Masuk pengelola</a></p>
 			</div>
 			<div class="partners">

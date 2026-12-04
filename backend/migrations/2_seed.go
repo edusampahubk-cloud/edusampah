@@ -12,77 +12,38 @@ import (
 //go:embed data
 var Data embed.FS
 
-// Kecamatan is one district centroid from data/kecamatan.json.
-type Kecamatan struct {
-	Name    string  `json:"name"`
-	Regency string  `json:"regency"`
-	Lat     float64 `json:"lat"`
-	Lng     float64 `json:"lng"`
-}
-
-func LoadKecamatan() ([]Kecamatan, error) {
-	var out []Kecamatan
-	return out, readJSON("data/kecamatan.json", &out)
-}
-
-func readJSON(path string, v any) error {
-	b, err := Data.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	if err := json.Unmarshal(b, v); err != nil {
-		return fmt.Errorf("%s: %w", path, err)
-	}
-	return nil
-}
-
-// SeedInstitutions inserts every name in data/pts.json that is not in the DB yet.
-// Safe to call again from a later migration when the list grows.
-func SeedInstitutions(app core.App) error {
-	var names []string
-	if err := readJSON("data/pts.json", &names); err != nil {
-		return err
-	}
-	col, err := app.FindCollectionByNameOrId("institutions")
-	if err != nil {
-		return err
-	}
-	for _, n := range names {
-		if _, err := app.FindFirstRecordByData(col, "name", n); err == nil {
-			continue
-		}
-		r := core.NewRecord(col)
-		r.Set("name", n)
-		if err := app.Save(r); err != nil {
-			return fmt.Errorf("institution %q: %w", n, err)
-		}
-	}
-	return nil
-}
-
 // seedCollection inserts rows from data/seed/<file> as published records, only when the collection is empty.
-// each() may adjust a record and returns follow-up work run after the record is saved.
-func seedCollection(app core.App, name, file string, each func(r *core.Record, row map[string]any) func() error) error {
+// each() may adjust a row before it is loaded and returns follow-up work run after the record is saved.
+func seedCollection(app core.App, name, file string, each func(r *core.Record, row map[string]any) (func() error, error)) error {
 	n, err := app.CountRecords(name)
 	if err != nil || n > 0 {
 		return err
 	}
-	var rows []map[string]any
-	if err := readJSON("data/seed/"+file, &rows); err != nil {
+	b, err := Data.ReadFile("data/seed/" + file)
+	if err != nil {
 		return err
+	}
+	var rows []map[string]any
+	if err := json.Unmarshal(b, &rows); err != nil {
+		return fmt.Errorf("%s: %w", file, err)
 	}
 	col, err := app.FindCollectionByNameOrId(name)
 	if err != nil {
 		return err
 	}
-	for _, row := range rows {
+	for i, row := range rows {
 		r := core.NewRecord(col)
 		var after func() error
 		if each != nil {
-			after = each(r, row)
+			if after, err = each(r, row); err != nil {
+				return err
+			}
 		}
 		r.Load(row)
 		r.Set("published", true)
+		if col.Fields.GetByName("order") != nil {
+			r.Set("order", i+1)
+		}
 		if err := app.Save(r); err != nil {
 			return fmt.Errorf("seed %s %v: %w", name, row["title"], err)
 		}
@@ -97,23 +58,35 @@ func seedCollection(app core.App, name, file string, each func(r *core.Record, r
 
 func init() {
 	m.Register(func(app core.App) error {
-		if err := SeedInstitutions(app); err != nil {
+		for name, file := range map[string]string{"articles": "articles.json", "guides": "guides.json", "challenges": "challenges.json"} {
+			if err := seedCollection(app, name, file, nil); err != nil {
+				return err
+			}
+		}
+
+		// methods link to a guide by slug in the seed file.
+		err := seedCollection(app, "methods", "methods.json", func(_ *core.Record, row map[string]any) (func() error, error) {
+			slug, _ := row["guide_slug"].(string)
+			delete(row, "guide_slug")
+			if slug == "" {
+				return nil, nil
+			}
+			g, err := app.FindFirstRecordByData("guides", "slug", slug)
+			if err != nil {
+				return nil, fmt.Errorf("method %v: guide %q: %w", row["title"], slug, err)
+			}
+			row["guide"] = g.Id
+			return nil, nil
+		})
+		if err != nil {
 			return err
 		}
-		if err := seedCollection(app, "articles", "articles.json", nil); err != nil {
-			return err
-		}
-		if err := seedCollection(app, "guides", "guides.json", nil); err != nil {
-			return err
-		}
-		if err := seedCollection(app, "challenges", "challenges.json", nil); err != nil {
-			return err
-		}
+
 		qcol, err := app.FindCollectionByNameOrId("quiz_questions")
 		if err != nil {
 			return err
 		}
-		return seedCollection(app, "quizzes", "quizzes.json", func(quiz *core.Record, row map[string]any) func() error {
+		return seedCollection(app, "quizzes", "quizzes.json", func(quiz *core.Record, row map[string]any) (func() error, error) {
 			qs, _ := row["questions"].([]any)
 			delete(row, "questions")
 			return func() error {
@@ -127,7 +100,7 @@ func init() {
 					}
 				}
 				return nil
-			}
+			}, nil
 		})
 	}, nil)
 }

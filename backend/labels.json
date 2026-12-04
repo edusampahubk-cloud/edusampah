@@ -1,11 +1,4 @@
 {
-  "regency": {
-    "Kota Bandung": "Kota Bandung",
-    "Kabupaten Bandung": "Kabupaten Bandung",
-    "Kabupaten Bandung Barat": "Kabupaten Bandung Barat",
-    "Kota Cimahi": "Kota Cimahi",
-    "Kabupaten Sumedang": "Kabupaten Sumedang"
-  },
   "category": {
     "organik": "Organik",
     "anorganik": "Anorganik",
@@ -13,39 +6,9 @@
     "residu": "Residu",
     "umum": "Umum"
   },
-  "types": {
-    "sosial": "Inovasi Sosial",
-    "teknologi": "Inovasi Teknologi",
-    "digital": "Inovasi Digital",
-    "produk": "Inovasi Produk",
-    "kelembagaan": "Inovasi Kelembagaan"
-  },
-  "aspects": {
-    "pemilahan": "Pemilahan sampah dari sumber",
-    "pengurangan": "Pengurangan sampah (reduce/reuse)",
-    "organik": "Pengolahan sampah organik (kompos, maggot BSF, eco-enzyme, dll.)",
-    "anorganik": "Pengolahan sampah anorganik (daur ulang, bank sampah, dll.)",
-    "pengumpulan": "Pengumpulan dan pengangkutan sampah",
-    "edukasi": "Edukasi dan kampanye pengelolaan sampah"
-  },
-  "stakeholders": {
-    "mahasiswa": "Mahasiswa KKN",
-    "dpl": "Dosen Pembimbing Lapangan (DPL)",
-    "rt_rw": "RT/RW",
-    "desa": "Pemerintah Desa/Kelurahan",
-    "kecamatan": "Kecamatan",
-    "dlh": "Dinas Lingkungan Hidup (DLH)",
-    "pkk": "PKK",
-    "karang_taruna": "Karang Taruna",
-    "bank_sampah": "Bank Sampah",
-    "sekolah": "Sekolah",
-    "tokoh": "Tokoh Masyarakat/Agama",
-    "csr": "Pihak Swasta/CSR"
-  },
-  "status": {
-    "draf": "Draf",
-    "menunggu": "Menunggu review",
-    "terbit": "Terbit",
-    "ditolak": "Ditolak"
+  "difficulty": {
+    "mudah": "Mudah",
+    "sedang": "Sedang",
+    "sulit": "Sulit"
   }
 }

@@ -4,27 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Pre-implementation. The repo holds only `docs/`: `prompt.md` (original brief), `SPEC.md` (v4, source of truth), `PLAN.md` (task list `BE-x` / `FE-x` / `OPS-x` with acceptance criteria and checkpoints C1–C4). Read the relevant SPEC section before building a task, and tick its checkbox in PLAN.md when done. All docs and UI text are in Indonesian.
+EduSampah is an education-only website about household waste management, in Indonesian. `docs/SPEC.md` (v5) is the source of truth, and `docs/PLAN.md` is the task list (`BE-x` / `FE-x` / `OPS-x`, checkpoints C2–C4). Read the relevant SPEC section before building a task, and tick its checkbox in PLAN.md when done. All docs and UI text are in Indonesian.
 
-Deadlines: Google Form closes 2026-12-10 (public pages + CSV import ready before then); winners announced 2026-12-16 (dashboard + `award` badge ready before then).
+v5 (2026-12-04, user decision): the innovation directory, map, Google Form CSV import, operator accounts and PTS/kecamatan data were removed. They were replaced by "Contoh Pengolahan Sampah" (collection `methods`), with eco-enzyme as the highlight. The old code is in git history (commits `0941792`, `01b5df6`). Do not bring innovation features back unless the user asks.
 
 ## Progress log
 
 Rule: after finishing or pausing any task, update this section before ending the turn. Overwrite "Last" and "Next"; do not append history (git log has that). When the user asks "terakhir kerjain sampai mana", answer from this section first, then check `git log -5` and `git status` to confirm.
 
-- **Last (2026-12-04):** Backend BE-1 to BE-8 done. Frontend FE-1 to FE-9 done (all public pages). Checkpoint C2 reached: verified with `svelte-check` (0 errors), headless screenshots at 390 px and 1280 px, and a Playwright run of the quiz/challenge/filter flows against the dev seed.
+- **Last (2026-12-04):** v5 pivot done and committed. Innovations removed; "Contoh Pengolahan Sampah" (`/pengolahan`, 8 seeded methods), eco-enzyme highlight on the home page, and the "Mengenal Eco-Enzyme" quiz added. `go test ./...` and `svelte-check` pass; screenshots and a Playwright quiz/challenge/filter run checked. Checkpoint C2 again.
 - **In progress:** none.
-- **Next:** C2 review with the user, then FE-10 (login + dashboard guard) to FE-15.
-- **Blocked on user data (needed before the real CSV import):**
-  - `backend/migrations/data/pts.json` is empty. It needs the 87 PTS names exactly as in the Google Form dropdown. After filling it, add a migration that calls `migrations.SeedInstitutions(app)` (the first migration only runs once per DB).
-  - Option texts in `backend/labels.json` for `types`, `aspects` and `stakeholders` are drafts (only the `organik` aspect text is from the SPEC). Replace them with the exact form texts, or checkbox answers land in `*_other`.
-- **Deviations from SPEC:**
-  - `kecamatan.json` has all 106 districts of the 5 regencies (a superset of the form's 56), with centroids from OSM/Nominatim. The Jatinunggal point uses its village Cimanintin.
-  - The import keeps `description` as plain text (follows §4, not "newline → `<p>`" in §6).
-  - An inactive user is blocked by the `users` auth rule `active = true` instead of a Go hook. Every rule also checks `@request.auth.active`.
-  - Multi-selects (`types`, `aspects`, `stakeholders`) and `docs_url` are not required in the schema: a "Lainnya"-only answer or an invalid link from the form must still import. The importer rejects a row with neither codes nor other text.
-  - Operators may delete their own innovations unless `terbit` (PLAN BE-3), not "admin only" (SPEC §4 table).
-  - Number fields cannot be null in PocketBase: `volume_*` = 0 means "not filled".
+- **Next:** C2 review with the user, then FE-9 (login + dashboard guard) to FE-12, then OPS.
 
 ## SvelteKit 3 notes
 
@@ -33,41 +23,42 @@ The frontend uses SvelteKit 3 (newer than most training data):
 - `$lib` is replaced by package subpath imports: `import { pb } from '#lib/pb.ts'` (the `.ts` extension is required).
 - `goto(url, { replace: true, reset: false })` replaces the old `replaceState` / `noScroll` / `keepFocus` options.
 - `labels.json` is imported by relative path in `src/lib/labels.ts`; `server.fs.allow` lets Vite read it.
-- PocketBase filter on a multi-select field: `types:each ?= "x"` (exact element match). `types ?= "x"` does not match.
+- PocketBase filter on a multi-select field: `field:each ?= "x"` (exact element match). `field ?= "x"` does not match.
 
-## Commands (planned, SPEC §8 — Makefile not written yet)
+## Commands
+
+Makefile is not written yet (OPS-1). Until then:
 
 ```bash
-make dev     # backend: cd backend && go run . serve --http=127.0.0.1:8095 --dir=./pb_data
-             # frontend: cd frontend && npm run dev   (Vite proxies /api -> :8095)
-make test    # cd backend && go test ./... ; cd frontend && npm run check
-cd backend && go test -run TestName ./...   # single Go test
-make build TAG=$(git rev-parse --short HEAD)   # arm64 images, built on the laptop
-make ship TAG=...    # docker save | gzip | ssh myrpi@192.168.1.222 'gunzip | docker load'
-make deploy TAG=...  # scp compose file, then docker compose up -d on the Pi
+cd backend && go run . serve --http=127.0.0.1:8095 --dir=./pb_data   # backend (dev; migrations + seed run on first start)
+cd frontend && npm run dev                                           # frontend; Vite proxies /api -> :8095
+cd backend && go test ./...                                          # backend tests
+cd backend && go test -run TestAccessRules ./...                     # single Go test
+cd frontend && npm run check                                         # svelte-check
+cd frontend && npm run build                                         # static site in frontend/build
+docker buildx build --platform linux/arm64 -t edusampah-backend:TAG --load backend/
 ```
-
-`EDUSAMPAH_DEV=1` loads the three "[Contoh]" sample innovations; never in production.
 
 ## Architecture
 
-- **backend/** — Go module `edusampah`, PocketBase used as a library (single binary, SQLite). No repository/service layers on top of PocketBase. Collections are defined in Go migrations (`backend/migrations/`), with reference data in `migrations/data/` (`pts.json` = 87 PTS, `kecamatan.json` = 56 districts with centroid lat/lng, `seed/*.json` = sample content). Custom routes live under `/api/edusampah/*` (`health`, `stats`, `map`, `import-innovations`).
-- **frontend/** — SvelteKit with `adapter-static`, SPA mode (`fallback: 'index.html'`, `ssr = false`). Talks to PocketBase via the `pocketbase` JS SDK at the same origin (`new PocketBase('/')`). Quiz and challenge progress is stored only in `localStorage` (`src/lib/progress.ts`); there are no visitor accounts.
+- **backend/** — Go module `edusampah`, PocketBase used as a library (single binary, SQLite). No repository/service layers on top of PocketBase. Collections and API rules are defined in Go migrations (`migrations/1_collections.go`). Seed content is loaded once by `migrations/2_seed.go` from `migrations/data/seed/*.json`, and only when a collection is empty. `methods.json` links a guide by `guide_slug`. The only custom route is `GET /api/edusampah/health`; everything else is the standard PocketBase REST API.
+- **frontend/** — SvelteKit 3 with `adapter-static`, SPA mode (`fallback: 'index.html'`, `ssr = false`). Each route loads data in `+page.ts` via the `pocketbase` JS SDK at the same origin (`new PocketBase('/')`). Quiz and challenge progress is stored only in `localStorage` (`src/lib/progress.ts`); there are no visitor accounts.
 - **Production** — nginx (`web` container) serves static files and proxies `/api/` to the `backend` container; `/_/` (PocketBase admin) returns 404 publicly and is reached only via SSH tunnel to port 8093. Runs on a Raspberry Pi 4 behind Cloudflare Tunnel (`edusampah.zipzip.my.id` → `localhost:8092`).
 
 ### Cross-cutting points
 
-- **`backend/labels.json` is the single source of select labels.** Go embeds it (`//go:embed`) for CSV mapping; the frontend imports it via the Vite alias `$labels`. It sits in `backend/` because `go:embed` cannot reach outside the module, so the frontend image is built with the repo root as context: `docker buildx build -f frontend/Dockerfile .`. Label text must match the Google Form options exactly.
-- **Authorization is enforced server-side** by both PocketBase API rules and Go hooks (SPEC §4). For an operator create/update on `innovations`, the hook forces `status = "menunggu"`, `institution = auth.institution` and `source = "dashboard"`, and ignores `featured`, `award` and `review_note`. Login is refused when `active = false`. Operators cannot delete `terbit` innovations. The public sees only `status = "terbit"` and `published = true`.
-- **CSV import (SPEC §6)** maps columns by header (trimmed, lowercased). Checkbox cells are **not** split on commas, because option text contains commas. The parser finds each known option text from `labels.json`, and leftover text goes to `*_other`. The duplicate key is `lower(title) + institution + district`, so re-importing is safe. The whole import runs in one transaction. `dry_run` writes nothing. `Email Address` is ignored and never stored.
-- **Map** — innovations without `lat/lng` fall back to the district centroid from `kecamatan.json`. No runtime geocoding, no Leaflet cluster plugin (group per district by hand).
+- **`backend/labels.json` is the single source of select labels** (`category`, `difficulty`). The frontend imports it by relative path. `TestLabelsMatchSchema` checks that its codes match the select values in the migration. Because the frontend reads a file outside its folder, the frontend image must be built with the repo root as context: `docker buildx build -f frontend/Dockerfile .`.
+- **Authorization lives in PocketBase API rules** (`RuleAdmin` in `1_collections.go`). Every dashboard user is an admin; there is no public sign-up. The public sees only `published = true`. Inactive users are blocked by the auth rule `active = true`, and every rule also checks `@request.auth.active`, so old tokens stop working too.
+- **Slugs** are generated by a model hook (`hooks.go`) when empty, with `-2`, `-3` suffixes on collision.
+- **Rich text** (`body` of articles and methods) is rendered with `{@html}`: it is written by trusted admins only.
 
 ## Constraints
 
-- Ask before adding any dependency beyond PocketBase, SvelteKit, the `pocketbase` JS SDK and Leaflet. No CSS framework: plain per-component CSS plus global CSS variables in `frontend/src/app.css`.
-- Ask before changing the collection schema once production data exists.
+- Ask before adding any dependency beyond PocketBase, SvelteKit and the `pocketbase` JS SDK. No CSS framework: plain per-component CSS plus global CSS variables in `frontend/src/app.css`.
+- Ask before changing the collection schema once production data exists. Before that, edit `1_collections.go` directly; there is no production DB yet.
 - Never build images or run `npm`/`go` on the Pi. Deploy touches only `~/docker/edusampah/` and `/mnt/ssd/edusampah/`. Do not touch other compose stacks, `shared-postgres` or `cloudflared` on the Pi.
-- Never commit `pb_data/`, `.env`, or real form-response CSVs (they contain respondent contact data). Only `backend/testdata/form.csv` (fabricated rows) is allowed.
+- Never commit `pb_data/` or `.env`.
 - Text on `--hijau-500` (`#8BC34A`) must use `--hijau-900`, not white (white fails WCAG AA). Logo areas (header and footer) need a white background because the UBK logo is not transparent.
+- Seed content (especially eco-enzyme ratios, fermentation time and safety claims) must be reviewed by an admin before public release.
 - Go: `gofmt`, wrap errors with `fmt.Errorf("...: %w", err)`. Svelte: TypeScript, local state first, Indonesian text inline (no i18n).
-- Tests: `importcsv_test.go` and `hooks_test.go` (using `tests.NewTestApp`) cover the cases listed in SPEC §13. Frontend is checked with `svelte-check` only; there is no E2E framework.
+- Tests: `backend/hooks_test.go` (using `tests.NewTestApp`) covers access rules, slugs, seed counts and labels. Frontend is checked with `svelte-check`; quiz/challenge flows are checked ad hoc with Playwright, and there is no E2E framework in the repo.
