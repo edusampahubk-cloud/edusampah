@@ -188,3 +188,12 @@ func TestLabelsMatchSchema(t *testing.T) {
 		}
 	}
 }
+
+func TestSettings(t *testing.T) {
+	app := newTestApp(t)
+	defer app.Cleanup()
+	s := app.Settings()
+	if s.Backups.Cron == "" || s.Backups.CronMaxKeep != 7 || !s.RateLimits.Enabled {
+		t.Fatalf("backups %q keep %d, rate limits %v", s.Backups.Cron, s.Backups.CronMaxKeep, s.RateLimits.Enabled)
+	}
+}
