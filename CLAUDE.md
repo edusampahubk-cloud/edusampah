@@ -22,6 +22,7 @@ Rule: after finishing or pausing any task, update this section before ending the
   - Supabase project ref `ezwymuzwzfjyekktsocd` (ap-southeast-1, Singapore; recreated there on the same day, the old eu-west-1 project was deleted). DB password is in `~/.config/edusampah/supabase-db-password` (outside the repo). Migrations pushed, both Edge Functions deployed, secrets set (`CRON_SECRET`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`), Vault + cron done.
   - Auth Site URL, redirects and password rules come from `remotes.production` in `config.jsonc`, applied with `config push`.
   - The Supabase CLI targets the local DB by default: use `--remote` / `--project-ref` plus `--yes` for cloud commands.
+- **Keep-alive:** `.github/workflows/keep-alive.yml` pings Supabase every 3 days and re-enables itself through the GitHub API (the repo is public, so scheduled workflows would otherwise be disabled after 60 days). The first manual run was green. If the Supabase project changes, update the URL and key in that file.
 - **Next:** see `docs/DEPLOY.md`.
   - SMTP Gmail (`edusampah.ubk@gmail.com`) and the Indonesian templates are live, and all `SMTP_*` secrets are set.
   - The Gmail App Password is in `~/.config/edusampah/gmail-app-password`, outside the repo. Never write it into repo files.
