@@ -19,7 +19,7 @@ Rule: after finishing or pausing any task, update this section before ending the
   - Checks passed: 65/65 pgTAP tests, `svelte-check` with 0 errors, and an ad hoc Playwright flow (register → confirm email → admin approve → petugas record with photo → warga dashboard; content editor with cover).
 - **Deploy (2026-12-18):**
   - Live at `https://edusampah.vercel.app`. Vercel root `frontend`; env `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` set for Production only, so Preview builds fail until the env is also added for Preview.
-  - Supabase project ref `lznueddfxkythwxnuwhp` (eu-west-1). Migrations pushed, both Edge Functions deployed, secrets set (`CRON_SECRET`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`), Vault + cron done.
+  - Supabase project ref `ezwymuzwzfjyekktsocd` (ap-southeast-1, Singapore; recreated there on the same day, the old eu-west-1 project was deleted). DB password is in `~/.config/edusampah/supabase-db-password` (outside the repo). Migrations pushed, both Edge Functions deployed, secrets set (`CRON_SECRET`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`), Vault + cron done.
   - Auth Site URL, redirects and password rules come from `remotes.production` in `config.jsonc`, applied with `config push`.
   - The Supabase CLI targets the local DB by default: use `--remote` / `--project-ref` plus `--yes` for cloud commands.
 - **Next:** see `docs/DEPLOY.md`.
