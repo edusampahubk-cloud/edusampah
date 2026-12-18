@@ -16,7 +16,8 @@ Ganti `<ref>` dengan project ref Supabase (kode di URL `supabase.com/dashboard/p
 
 - [x] Kode v6 di-merge ke `main` (2026-12-18). Kode v5 (Go + PocketBase) tersimpan di tag `v5-pocketbase`.
 - [x] 1 login CLI, 2 migrasi (`db push`), 3 Edge Functions + secret (kecuali `SMTP_USER`/`SMTP_PASS`/`SMTP_FROM`), 4 Vault + cron, 5 Site URL/redirect/password, 6 Vercel root `frontend` + env
-- [ ] 5 SMTP + template email, 7 admin pertama, 8 verifikasi live
+- [x] 5 SMTP Gmail (`edusampah.ubk@gmail.com`) + template email; secret `SMTP_USER`/`SMTP_PASS`/`SMTP_FROM`
+- [ ] 7 admin pertama, 8 verifikasi live
 - [ ] Situs lama di Raspberry Pi dihentikan (hanya atas persetujuan user, setelah versi Vercel terverifikasi)
 
 ---
