@@ -398,7 +398,7 @@ Domain belum ditentukan. Selama itu, frontend memakai domain bawaan Vercel (`<pr
 
 **Saat domain sudah dipilih:** tambahkan domain di Vercel, buat record DNS sesuai petunjuk Vercel (jika DNS di Cloudflare: mode **DNS only**), lalu ganti `site_url` dan redirect URL di Supabase Auth.
 
-Raspberry Pi: rilis v5 di `edusampah.zipzip.my.id` tetap jalan sampai versi Vercel siap. Setelah itu stack `~/docker/edusampah/` boleh dihentikan (atas persetujuan user).
+Raspberry Pi: rilis v5 dihentikan 2026-12-18 (`docker compose down`, atas persetujuan user). Alamat `edusampah.zipzip.my.id` sekarang dipakai versi Vercel. Data PocketBase lama masih ada di `/mnt/ssd/edusampah/pb_data`.
 
 ## 10. Desain visual
 

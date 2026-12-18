@@ -145,7 +145,7 @@ Checkpoint:
 ### OPS-7 · Verifikasi live
 - [ ] Uji dari HP di URL `*.vercel.app`: daftar, verifikasi, catat + foto, dashboard warga
 - [x] Domain `edusampah.zipzip.my.id`: CNAME Cloudflare (DNS only) ke Vercel, `site_url` + redirect Supabase, `APP_URL` (SMTP tetap Gmail)
-- [ ] Hentikan stack di Pi (atas persetujuan user)
+- [x] Hentikan stack di Pi (disetujui user 2026-12-18): `docker compose down` di `~/docker/edusampah`; data `/mnt/ssd/edusampah/pb_data` dan image `e5cf70e` masih disimpan
 
 ### OPS-8 · Bersih-bersih
 - [x] Hapus `backend/`, `deploy/`, `frontend/Dockerfile`, `frontend/nginx/`; perbarui `Makefile` dan `CLAUDE.md` (kode v5 di tag `v5-pocketbase`)

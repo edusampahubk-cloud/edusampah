@@ -23,13 +23,13 @@ Rule: after finishing or pausing any task, update this section before ending the
   - Live at `https://edusampah.zipzip.my.id` (Cloudflare CNAME `edusampah` → Vercel, DNS only; Vercel shows "DNS Change Recommended" because it prefers a project-specific CNAME target, the generic one still works). `https://edusampah.vercel.app` still works as a fallback. Vercel root `frontend`; env `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` set for Production only, so Preview builds fail until the env is also added for Preview.
   - Supabase project ref `ezwymuzwzfjyekktsocd` (ap-southeast-1, Singapore; recreated there on the same day, the old eu-west-1 project was deleted). DB password is in `~/.config/edusampah/supabase-db-password` (outside the repo). Migrations pushed, both Edge Functions deployed, secrets set (`CRON_SECRET`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`), Vault + cron done.
   - Auth Site URL (`edusampah.zipzip.my.id`), redirects (both domains) and password rules come from `remotes.production` in `config.jsonc`, applied with `config push`. Secret `APP_URL` = new domain.
-  - The v5 site on the Pi no longer has a public URL (its tunnel hostname was replaced by the user); the Pi containers were not touched.
+  - Pi v5 stack stopped 2026-12-18 with the user's approval (`ssh myrpi@192.168.1.222`, `cd ~/docker/edusampah && docker compose down`). Data in `/mnt/ssd/edusampah/pb_data` and images `edusampah-*:e5cf70e` are kept; `docker compose up -d` there brings it back.
   - The Supabase CLI targets the local DB by default: use `--remote` / `--project-ref` plus `--yes` for cloud commands.
 - **Keep-alive:** `.github/workflows/keep-alive.yml` pings Supabase every 3 days and re-enables itself through the GitHub API (the repo is public, so scheduled workflows would otherwise be disabled after 60 days). The first manual run was green. If the Supabase project changes, update the URL and key in that file.
 - **Next:** admin adds the real RTs and petugas, invites/approves warga, and sets the setor schedule in `/admin/rt`. Release steps: see `docs/DEPLOY.md`.
   - SMTP Gmail (`edusampah.ubk@gmail.com`) and the Indonesian templates are live, and all `SMTP_*` secrets are set.
   - The Gmail App Password is in `~/.config/edusampah/gmail-app-password`, outside the repo. Never write it into repo files.
-  - First admin `edusampah.ubk@gmail.com` was invited and set to admin/aktif. Remaining: the user sets a password from the invite email; live check (step 8), admin review of the seed content, then stop the Pi stack (only with the user's approval).
+  - First admin `edusampah.ubk@gmail.com` was invited and set to admin/aktif. Remaining: live check (step 8) and admin review of the seed content.
 - **Repo:** `origin` = `edusampahubk-cloud/edusampah` via SSH alias `github.com-edusampah` (repo-local `core.sshCommand`).
 - **Dev tip:** `vite preview` dies when `npm run build` replaces `build/`. Stop the preview, build, then start it again.
 
@@ -94,7 +94,7 @@ Demo accounts after `db reset`, all `@edusampah.local`:
 - Schema changes go in new migration files once production has data. Do not edit already-applied migrations.
 - Never put the Supabase service/secret key in the frontend or the repo. Never commit `.env`, `.env.local`, `supabase/functions/.env` or `supabase/.temp/`.
 - Merges to `main` deploy: the Supabase GitHub integration applies migrations, and Vercel builds the frontend.
-- Pi (v5, still live until the user approves stopping it): do not touch other compose stacks, `shared-postgres` or `cloudflared`.
+- Pi (v5 stopped): do not touch other compose stacks, `shared-postgres` or `cloudflared`.
 - Text on `--hijau-500` (`#8BC34A`) must use `--hijau-900`, not white (white fails WCAG AA). Logo areas need a white background because the UBK logo is not transparent.
 - Seed content (especially eco-enzyme ratios, fermentation time and safety claims) must be reviewed by an admin before public release.
 - Svelte: TypeScript, Svelte 5 runes, local state first, Indonesian text inline (no i18n). SQL: RLS on every table, explicit grants.
