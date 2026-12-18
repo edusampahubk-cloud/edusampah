@@ -17,7 +17,7 @@ Rule: after finishing or pausing any task, update this section before ending the
 - **Last (2026-12-18):**
   - SB-1..SB-8, FE-13..FE-19 and OPS-8 are done and merged to `main`.
   - Checks passed: 65/65 pgTAP tests, `svelte-check` with 0 errors, and an ad hoc Playwright flow (register → confirm email → admin approve → petugas record with photo → warga dashboard; content editor with cover).
-- **Next:** OPS-5..OPS-7 (cloud deploy, see PLAN). These need the user's accounts:
+- **Next:** OPS-5..OPS-7 (cloud deploy, see PLAN). `main` was pushed at `6d071b2`; the Supabase CLI is not logged in yet (the user runs `npx supabase login`, then gives the project ref). These need the user's accounts:
   - Supabase: migrations applied via the GitHub integration or `npx supabase db push`; Edge Functions deploy and secrets; Vault secrets `project_url` / `cron_secret`; Auth Site URL, redirect URLs, SMTP and Indonesian email templates (`supabase/templates/`); first admin.
   - Vercel: root dir `frontend`, env vars `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`.
   - The v5 stack on the Pi keeps running until the user approves stopping it.
