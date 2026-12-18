@@ -129,7 +129,9 @@ npx supabase db query --remote --yes "update public.profiles set role='admin', s
 
 Penerima membuat kata sandi dari email undangan, lalu masuk di `/masuk` dan diarahkan ke `/admin`. Admin berikutnya cukup diundang dari **Admin → Akun admin**.
 
-Status: admin pertama `edusampah.ubk@gmail.com` diundang 2026-12-18.
+Status: admin pertama `edusampah.ubk@gmail.com` diundang 2026-12-18. Jika tautan undangan sudah tidak berlaku, kirim email atur ulang kata sandi dari `/lupa-password` (undangan ulang ditolak untuk email yang sudah ada).
+
+Tautan di semua email Auth mengarah ke `/akun/konfirmasi?token_hash=…&type=…` (template di `supabase/templates/`). Setelah mengubah template, jalankan `npx supabase config push --yes`.
 
 ## 8. Verifikasi live (dari HP)
 
