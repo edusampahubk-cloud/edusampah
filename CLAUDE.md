@@ -16,14 +16,16 @@ Rule: after finishing or pausing any task, update this section before ending the
 
 - **Last (2026-12-18):**
   - SB-1..SB-8, FE-13..FE-19 and OPS-8 are done and merged to `main`.
-  - Menu Gaslah (SPEC v6.1 §3.6, from `docs/edukasi sampah.pdf` p. 21–27; SB-9, FE-20) built on branch `gaslah-menu`, **not committed or merged yet**: migration `20261219100000_gaslah_pilah.sql`, `/gaslah`, `/gaslah/jadwal`, `/gaslah/warga`, `campur` category. 83/83 pgTAP, `svelte-check` 0 errors, checked in the browser at 390 px and desktop.
+  - Menu Gaslah (SPEC v6.1 §3.6, from `docs/edukasi sampah.pdf` p. 21–27; SB-9, FE-20) merged to `main` and live: migration `20261219100000_gaslah_pilah.sql`, `/gaslah`, `/gaslah/jadwal`, `/gaslah/warga`, `campur` category. 83/83 pgTAP, `svelte-check` 0 errors, checked at 390 px and desktop.
+  - The Supabase GitHub integration did **not** apply that migration after the merge; it was applied with `npx supabase db push --remote --yes`. After each merge with a migration, check `npx supabase migration list --remote`.
+  - Production test data deleted at the user's request: all petugas/warga accounts, pickups, proof photos and RTs. Only admin `edusampah.ubk@gmail.com` remains; education content untouched.
 - **Deploy (2026-12-18):**
   - Live at `https://edusampah.vercel.app`. Vercel root `frontend`; env `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` set for Production only, so Preview builds fail until the env is also added for Preview.
   - Supabase project ref `ezwymuzwzfjyekktsocd` (ap-southeast-1, Singapore; recreated there on the same day, the old eu-west-1 project was deleted). DB password is in `~/.config/edusampah/supabase-db-password` (outside the repo). Migrations pushed, both Edge Functions deployed, secrets set (`CRON_SECRET`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`), Vault + cron done.
   - Auth Site URL, redirects and password rules come from `remotes.production` in `config.jsonc`, applied with `config push`.
   - The Supabase CLI targets the local DB by default: use `--remote` / `--project-ref` plus `--yes` for cloud commands.
 - **Keep-alive:** `.github/workflows/keep-alive.yml` pings Supabase every 3 days and re-enables itself through the GitHub API (the repo is public, so scheduled workflows would otherwise be disabled after 60 days). The first manual run was green. If the Supabase project changes, update the URL and key in that file.
-- **Next:** user reviews the Gaslah menu, then commit + merge `gaslah-menu` (merging deploys the migration to production). After that, the admin sets the setor schedule in `/admin/rt`. Release steps: see `docs/DEPLOY.md`.
+- **Next:** admin adds the real RTs and petugas, invites/approves warga, and sets the setor schedule in `/admin/rt`. Release steps: see `docs/DEPLOY.md`.
   - SMTP Gmail (`edusampah.ubk@gmail.com`) and the Indonesian templates are live, and all `SMTP_*` secrets are set.
   - The Gmail App Password is in `~/.config/edusampah/gmail-app-password`, outside the repo. Never write it into repo files.
   - First admin `edusampah.ubk@gmail.com` was invited and set to admin/aktif. Remaining: the user sets a password from the invite email; live check (step 8), admin review of the seed content, then stop the Pi stack (only with the user's approval).
