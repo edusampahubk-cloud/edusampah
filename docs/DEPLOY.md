@@ -149,6 +149,8 @@ Tautan di semua email Auth mengarah ke `/akun/konfirmasi?token_hash=…&type=…
 
 ## Catatan free tier
 
+- **Keep-alive:** `.github/workflows/keep-alive.yml` mengirim satu request ke Supabase setiap 3 hari supaya project tidak dijeda, dan mengaktifkan ulang dirinya sendiri supaya tidak dimatikan GitHub setelah 60 hari. Jika workflow merah, kemungkinan project sudah dijeda: buka dashboard Supabase lalu klik **Restore**. Kalau project Supabase diganti, perbarui URL dan publishable key di file itu.
+
 - **Supabase:** project dijeda setelah 7 hari tanpa aktivitas (restore dari dashboard); tanpa backup otomatis. Ekspor bulanan:
 
   ```bash

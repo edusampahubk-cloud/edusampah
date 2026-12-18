@@ -1,0 +1,44 @@
+# Menjaga project Supabase free tier tetap aktif (dijeda setelah ±7 hari tanpa request).
+# Jalan tiap 3 hari: satu request baca ringan ke REST API dengan publishable key (key publik, sama dengan di frontend).
+# Gagal (merah) jika project sudah dijeda: GitHub mengirim email ke pemilik repo, lalu klik Restore di dashboard Supabase.
+#
+# Repo publik: GitHub mematikan workflow terjadwal setelah 60 hari tanpa aktivitas repo.
+# Langkah terakhir memanggil API "enable" agar hitungan itu mulai dari nol.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: '17 1 */3 * *' # 08.17 WIB setiap 3 hari
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://ezwymuzwzfjyekktsocd.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_JjQTYTk6qX44QguFtdD76g_pADzco9B
+    steps:
+      - name: Ping Supabase
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/body -w '%{http_code}' \
+              "$SUPABASE_URL/rest/v1/articles?select=id&limit=1" \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY")
+            echo "Percobaan $i: HTTP $code"
+            [ "$code" = 200 ] && exit 0
+            sleep 20
+          done
+          echo "::error::Supabase tidak menjawab (mungkin project dijeda). Buka dashboard Supabase lalu klik Restore."
+          cat /tmp/body
+          exit 1
+
+      - name: Jaga workflow tetap aktif
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/enable"
