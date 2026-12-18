@@ -14,7 +14,7 @@ Rule: after finishing or pausing any task, update this section before ending the
 
 - **Last (2026-12-04):** Deployed to the Pi, release `e5cf70e` (`~/docker/edusampah/.env` holds the tag). End-to-end trace passed locally and read-only on the Pi; rollback tested. `3_settings.go` sets daily backup, `CF-Connecting-IP` trusted proxy and rate limits.
 - **In progress (2026-12-18):** v6 on branch `supabase` (from `backend` @ `aa3dfc4`): backend PocketBase/Go → Supabase, frontend hosting → Vercel, new feature **Gaslah** (waste pickup; roles admin / petugas / warga). User approved the switch and `@supabase/supabase-js`. `docs/SPEC.md` and `docs/PLAN.md` rewritten to v6 (draft, uncommitted). The Architecture section below still describes v5 until OPS-8.
-- **Next:** SB-1 done (local stack: `npx supabase start`, Studio :54323, Mailpit :54324). Start SB-2 (education content schema + RLS). Docs v6 + `docs/SETUP-AKUN.md` (account setup for Gmail SMTP, GitHub, Supabase, Vercel) not committed yet.
+- **Next:** SB-1 done (local stack: `npx supabase start`, Studio :54323, Mailpit :54324). Start SB-2 (education content schema + RLS). Repo is on GitHub (`origin` = `kangsolder001/edusampah`, private); branches `main`, `backend`, `supabase` pushed. User still has to create the accounts in `docs/SETUP-AKUN.md`.
 - **Dev tip:** `vite preview` dies when `npm run build` replaces `build/`. Stop the preview, build, then start it again.
 
 ## SvelteKit 3 notes
