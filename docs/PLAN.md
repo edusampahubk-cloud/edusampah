@@ -120,7 +120,7 @@ Checkpoint:
 ## Rilis
 
 ### OPS-5 · Supabase cloud
-- [ ] Project region Singapore; `supabase link`; `db push`; `functions deploy admin-users cleanup-photos`; secrets; `pg_cron`
+- [ ] Langkah lengkap: `docs/DEPLOY.md`. Project region Singapore; `supabase link`; `db push`; `functions deploy admin-users cleanup-photos`; secrets; `pg_cron`
 - [ ] Auth: site URL, redirect URL, template email bahasa Indonesia (sudah ada di `supabase/templates/`, salin ke dashboard)
 - [ ] SMTP Gmail (akun khusus + App Password) sampai domain sendiri ada
 - [ ] Admin pertama (SPEC §9 langkah 4)

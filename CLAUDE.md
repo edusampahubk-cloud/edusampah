@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-EduSampah is a website, in Indonesian, about household waste management. It has an education part (articles, processing methods, guides, quizzes, challenges) and **Gaslah**, a pickup service for sorted waste with three roles: admin, petugas and warga. `docs/SPEC.md` (v6) is the source of truth. `docs/PLAN.md` is the task list (`SB-x` / `FE-x` / `OPS-x`, checkpoints C5–C8). Read the relevant SPEC section before building a task, and tick its checkbox in PLAN.md when done. All docs and UI text are in Indonesian. `docs/SETUP-AKUN.md` explains the cloud accounts (Gmail SMTP, Supabase, Vercel).
+EduSampah is a website, in Indonesian, about household waste management. It has an education part (articles, processing methods, guides, quizzes, challenges) and **Gaslah**, a pickup service for sorted waste with three roles: admin, petugas and warga. `docs/SPEC.md` (v6) is the source of truth. `docs/PLAN.md` is the task list (`SB-x` / `FE-x` / `OPS-x`, checkpoints C5–C8). Read the relevant SPEC section before building a task, and tick its checkbox in PLAN.md when done. All docs and UI text are in Indonesian. `docs/SETUP-AKUN.md` explains the cloud accounts (Gmail SMTP, Supabase, Vercel); `docs/DEPLOY.md` is the release checklist (steps 1–8).
 
 History:
 - v5 (2026-12-04, user decision) removed the innovation directory and map. Do not bring them back unless the user asks.
