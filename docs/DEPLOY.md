@@ -2,6 +2,10 @@
 
 Checklist rilis pertama (PLAN OPS-5 … OPS-7). Cara membuat akun Gmail, Supabase, dan Vercel ada di [`SETUP-AKUN.md`](SETUP-AKUN.md).
 
+> **Penting:** Supabase CLI 3.x menarget DB **lokal** secara default. Perintah ke cloud butuh `--remote` (atau `--project-ref`) dan `--yes`.
+
+Project saat ini: ref `lznueddfxkythwxnuwhp` (region eu-west-1), situs `https://edusampah.vercel.app`.
+
 Ganti `<ref>` dengan project ref Supabase (kode di URL `supabase.com/dashboard/project/<ref>`) dan `<app>` dengan nama project Vercel (`https://<app>.vercel.app`).
 
 > **Jangan pernah** menempel kata sandi, App Password Gmail, atau secret/service key ke chat, repo, atau frontend. Key yang boleh dipakai di frontend hanya **publishable key** (`sb_publishable_…`).
@@ -11,7 +15,8 @@ Ganti `<ref>` dengan project ref Supabase (kode di URL `supabase.com/dashboard/p
 ## Status
 
 - [x] Kode v6 di-merge ke `main` (2026-12-18). Kode v5 (Go + PocketBase) tersimpan di tag `v5-pocketbase`.
-- [ ] Langkah 1–8 di bawah
+- [x] 1 login CLI, 2 migrasi (`db push`), 3 Edge Functions + secret (kecuali `SMTP_USER`/`SMTP_PASS`/`SMTP_FROM`), 4 Vault + cron, 5 Site URL/redirect/password, 6 Vercel root `frontend` + env
+- [ ] 5 SMTP + template email, 7 admin pertama, 8 verifikasi live
 - [ ] Situs lama di Raspberry Pi dihentikan (hanya atas persetujuan user, setelah versi Vercel terverifikasi)
 
 ---
@@ -30,13 +35,13 @@ npx supabase link --project-ref <ref>      # minta password database project
 Integrasi GitHub Supabase menjalankan migrasi otomatis setiap ada push ke `main`. Cek hasilnya:
 
 ```bash
-npx supabase migration list --linked       # kolom Remote harus terisi untuk semua migrasi
+npx supabase migration list --remote       # kolom Remote harus terisi untuk semua migrasi
 ```
 
 Jika ada migrasi yang belum masuk:
 
 ```bash
-npx supabase db push
+npx supabase db push --remote --yes
 ```
 
 Setelah itu, project cloud berisi tabel, RLS, bucket `konten` dan `bukti-angkut`, serta konten edukasi awal. `supabase/seed.sql` (akun demo) **tidak** ikut ke cloud.
@@ -44,14 +49,14 @@ Setelah itu, project cloud berisi tabel, RLS, bucket `konten` dan `bukti-angkut`
 ## 3. Edge Functions dan secret
 
 ```bash
-npx supabase functions deploy admin-users cleanup-photos
+npx supabase functions deploy admin-users cleanup-photos --project-ref <ref> --yes
 ```
 
 Buat string acak untuk `CRON_SECRET`, lalu pasang secret yang tidak rahasia lewat CLI:
 
 ```bash
 CRON=$(openssl rand -hex 32); echo "$CRON"          # catat untuk langkah 4
-npx supabase secrets set CRON_SECRET="$CRON" APP_URL=https://<app>.vercel.app \
+npx supabase secrets set --project-ref <ref> --yes CRON_SECRET="$CRON" APP_URL=https://<app>.vercel.app \
   SMTP_HOST=smtp.gmail.com SMTP_PORT=465 SMTP_USER=<gmail-khusus>@gmail.com SMTP_FROM=<gmail-khusus>@gmail.com
 ```
 
@@ -75,6 +80,9 @@ select status, return_message, start_time from cron.job_run_details order by sta
 ```
 
 ## 5. Auth (Dashboard → Authentication)
+
+Site URL, Redirect URLs, dan aturan password ada di blok `remotes.production` di `supabase/config.jsonc`. Cek dulu dengan `npx supabase config diff --yes`, lalu terapkan dengan `npx supabase config push --yes`. Template email baru bisa di-push **setelah SMTP sendiri aktif** (free tier menolak perubahan template pada SMTP bawaan).
+
 
 - **URL Configuration**
   - Site URL: `https://<app>.vercel.app`

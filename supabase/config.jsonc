@@ -509,5 +509,21 @@
       "import_map": "./functions/cleanup-photos/deno.json",
       "entrypoint": "./functions/cleanup-photos/index.ts"
     }
+  },
+  // Override untuk project cloud (dipakai `npx supabase config push`). SMTP diatur di dashboard (butuh App Password).
+  "remotes": {
+    "production": {
+      "project_id": "lznueddfxkythwxnuwhp",
+      "auth": {
+        "site_url": "https://edusampah.vercel.app",
+        "additional_redirect_urls": ["https://edusampah.vercel.app/**"],
+        // Sisanya menjaga nilai bawaan cloud (config lokal memakai nilai khusus pengembangan).
+        "email": { "max_frequency": "1m0s", "otp_length": 8 },
+        "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } },
+        "sms": { "enable_confirmations": true }
+      },
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } }
+    }
   }
 }
