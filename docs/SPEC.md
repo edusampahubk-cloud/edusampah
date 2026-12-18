@@ -156,7 +156,7 @@ Slug dibuat trigger `set_slug()` dari judul jika kosong, dengan akhiran `-2`, `-
 
 Aturan keamanan pembuatan profil:
 - Pendaftaran sendiri (`signUp`) **selalu** menghasilkan `role = warga, status = menunggu`. `raw_user_meta_data` (bisa diisi siapa saja) hanya dipakai untuk `name`, `phone`, `address`, `rt_id`.
-- Peran dan status untuk user undangan diambil dari `raw_app_meta_data`, yang hanya bisa diisi service key (Edge Function `admin-users`). User undangan langsung `aktif`.
+- Peran dan status user undangan diatur Edge Function `admin-users` (service key) langsung di `profiles` setelah undangan dibuat. User undangan langsung `aktif`.
 - User hanya boleh mengubah `name`, `phone`, `address` miliknya (grant per kolom). Perubahan `role`, `status`, `rt_id`, `pickup_order`, `pickup_eta` hanya lewat fungsi RPC admin.
 - Status `ditolak` bisa diubah admin menjadi `aktif` (email yang sama, tanpa daftar ulang).
 
@@ -205,13 +205,14 @@ Aturan keamanan pembuatan profil:
 | Fungsi | Untuk | Isi |
 |---|---|---|
 | `public_rts()` | publik | daftar RT aktif (id, RT, RW, kelurahan) untuk form daftar. Tanpa data petugas |
-| `my_profile()` | semua | profil sendiri + peran + status |
 | `my_gaslah()` | warga | RT, hari angkut, rentang jam, **estimasi jam jemput rumah**, nama dan nomor WA petugas. `security definer`, jadi warga tidak perlu akses ke tabel profil petugas |
-| `pickup_stats(p_from, p_to, p_bucket)` | semua peran | total kg per kategori per minggu/bulan. `security invoker`: hasilnya otomatis dibatasi RLS (warga = rumahnya, petugas = catatannya, admin = semua) |
-| `today_route()` | petugas | RT yang dijadwalkan hari ini + rumahnya urut estimasi jam jemput + status catatan hari ini |
-| `admin_set_user(id, role, status, rt_id, pickup_order, pickup_eta)` | admin | verifikasi, tolak, aktifkan kembali, nonaktifkan, pindah RT, atur estimasi jam |
+| `pickup_stats(p_from, p_to, p_bucket, p_rt?, p_petugas?)` | semua peran | total kg per kategori per hari/minggu/bulan. `security invoker`: hasilnya otomatis dibatasi RLS (warga = rumahnya, petugas = RT yang dipegangnya, admin = semua) |
+| `route_for(p_date)` | petugas, admin | RT yang dijadwalkan pada tanggal itu (default hari ini) + rumahnya urut estimasi jam jemput + status catatannya |
+| `admin_update_user(id, changes jsonb)` | admin | ubah hanya kunci yang dikirim: `role`, `status`, `name`, `phone`, `address`, `rt_id`, `pickup_order`, `pickup_eta`. Admin tidak bisa mengubah peran/status dirinya sendiri |
+| `admin_list_users(role)` | admin | daftar user + email dan status konfirmasi email |
+| `admin_overview()` | admin | angka dashboard: warga aktif/menunggu, petugas, RT, progres hari ini, foto yang akan dihapus |
 | `admin_fill_eta(rt_id)` | admin | bagi rentang jam RT merata ke rumah aktif sesuai `pickup_order` |
-| `photos_expiring()` | admin | jumlah dan daftar foto yang akan dihapus dalam `photo_warn_days` hari |
+| `photos_expiring()` | admin | daftar foto yang akan dihapus dalam `photo_warn_days` hari |
 
 ### 4.5 Aturan akses (RLS)
 
@@ -292,8 +293,8 @@ SvelteKit memakai `adapter-static` dengan `fallback: 'index.html'`. `vercel.json
 Service key hanya ada di environment Edge Function, tidak pernah di frontend.
 
 **`admin-users`** — memeriksa JWT pemanggil, lalu memastikan `app_role() = 'admin'` dengan query sebagai user tersebut. Aksi:
-- `invite` — `auth.admin.inviteUserByEmail(email, { data, redirectTo })` dengan `app_metadata.role` (`warga` / `petugas` / `admin`), `name`, `phone`, `address`, `rt_id`. Profil langsung `aktif`.
-- `resend` — kirim ulang undangan.
+- `invite` — `auth.admin.inviteUserByEmail(email, { data: { name, phone, address }, redirectTo })`, lalu profil diatur `aktif` dengan peran (`warga` / `petugas` / `admin`) dan RT. Mengundang ulang email yang belum dikonfirmasi mengirim ulang undangan.
+- Tautan atur password untuk user yang sudah ada memakai `resetPasswordForEmail` dari frontend, tanpa Edge Function.
 
 Verifikasi, penolakan, pengaktifan kembali, dan penonaktifan tidak memakai Edge Function, cukup RPC `admin_set_user`.
 

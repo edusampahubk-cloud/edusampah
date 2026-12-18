@@ -39,37 +39,37 @@ Checkpoint:
 - [x] `scripts/check-labels.mjs` (membaca `backend/labels.json` sampai file itu dipindah ke `frontend/src/lib/` di FE-13); `npm test` di root
 - Selesai jika: test pgTAP konten lulus (anon hanya `published`, anon tidak bisa menulis, slug). ✔ `supabase/tests/content.test.sql` 19/19
 
-### SB-3 · Seed konten
-- [ ] Konversi `backend/migrations/data/seed/*.json` → migrasi SQL yang mengisi hanya jika tabel kosong (`methods.guide_slug` → `guide_id`)
+### SB-3 · Seed konten ✔
+- [x] Konversi `backend/migrations/data/seed/*.json` → migrasi SQL yang mengisi hanya jika tabel kosong (`methods.guide_slug` → `guide_id`)
 - Selesai jika: jumlah seed 5/8/4/4/3 dan relasi panduan pada metode terisi.
 
-### SB-4 · Profil & peran
-- [ ] Tabel `profiles` (SPEC §4.2), trigger `on auth.users insert` (metadata user hanya untuk nama/WA/alamat; peran dari `app_metadata`)
-- [ ] Grant update per kolom (`name`, `phone`, `address`); RLS profil
-- [ ] RPC `my_profile()`, `admin_set_user()`
+### SB-4 · Profil & peran ✔
+- [x] Tabel `profiles` (SPEC §4.2), trigger `on auth.users insert` (metadata user hanya untuk nama/WA/alamat; peran dari `app_metadata`)
+- [x] Grant update per kolom (`name`, `phone`, `address`); RLS profil
+- [x] RPC `admin_update_user(id, changes jsonb)`, `admin_list_users(role)` (profil sendiri dibaca langsung dari tabel)
 - Selesai jika: pgTAP: signup dengan `role=admin` di metadata tetap `warga/menunggu`; warga tidak bisa mengubah `role`; user nonaktif kehilangan akses.
 
-### SB-5 · Edge Function `admin-users`
-- [ ] Aksi `invite` dan `resend`; cek pemanggil adalah admin aktif; `app_metadata.role`
+### SB-5 · Edge Function `admin-users` ✔
+- [x] Aksi `invite` (undangan ulang ke email yang belum dikonfirmasi = kirim ulang); cek pemanggil admin aktif lewat `app_role()`; peran diatur di profil oleh service role setelah undangan (`inviteUserByEmail` tidak bisa mengisi `app_metadata`)
 - Selesai jika: undangan lokal terkirim ke Inbucket/Mailpit (`:54324`), dan user undangan langsung `aktif` dengan peran yang benar; non-admin ditolak 403.
 
-### SB-6 · Skema Gaslah + RLS
-- [ ] Tabel `rts` (RT + jadwal), `pickups`, `settings` (SPEC §4.3); kolom `rt_id`, `pickup_order`, `pickup_eta` di `profiles`
-- [ ] `unique (rt, rw, kelurahan)`, `unique (household_id, pickup_date)`, foto wajib saat insert jika `diambil`
-- [ ] RLS sesuai SPEC §4.5 (petugas hanya warga aktif di RT-nya; ubah hanya hari yang sama)
-- [ ] Bucket `bukti-angkut` (privat, 1 MB, webp/jpeg) + policy path `<household_id>/...`
+### SB-6 · Skema Gaslah + RLS ✔
+- [x] Tabel `rts` (RT + jadwal), `pickups`, `settings` (SPEC §4.3); kolom `rt_id`, `pickup_order`, `pickup_eta` di `profiles`
+- [x] `unique (rt, rw, kelurahan)`, `unique (household_id, pickup_date)`, foto wajib saat insert jika `diambil`
+- [x] RLS sesuai SPEC §4.5 (petugas hanya warga aktif di RT-nya; ubah hanya hari yang sama)
+- [x] Bucket `bukti-angkut` (privat, 1 MB, webp/jpeg) + policy path `<household_id>/...`
 - Selesai jika: pgTAP Gaslah lulus untuk keempat peran (anon, warga, petugas, admin).
 
-### SB-7 · RPC Gaslah + data demo
-- [ ] `public_rts()`, `my_gaslah()`, `today_route()`, `pickup_stats(p_from, p_to, p_bucket)` (zona `Asia/Jakarta`)
-- [ ] `admin_set_user()` diperluas (RT, urutan, estimasi jam, aktifkan kembali yang ditolak), `admin_fill_eta(rt_id)`
-- [ ] `seed.sql` lokal: 1 admin, 2 petugas, 3 RT, 8 warga (1 menunggu, 1 ditolak), estimasi jam jemput, pengambilan 2 bulan
+### SB-7 · RPC Gaslah + data demo ✔
+- [x] `public_rts()`, `my_gaslah()`, `today_route()`, `pickup_stats(p_from, p_to, p_bucket)` (zona `Asia/Jakarta`)
+- [x] `admin_update_user()` (peran, status, RT, urutan, estimasi jam, aktifkan kembali yang ditolak), `admin_fill_eta(rt_id)`, `admin_overview()`, `route_for(date)` (pengganti `today_route()`)
+- [x] `seed.sql` lokal: 1 admin, 2 petugas, 3 RT, 8 warga (1 menunggu, 1 ditolak), estimasi jam jemput, pengambilan 2 bulan
 - Selesai jika: `pickup_stats` cocok dengan penjumlahan manual di test; warga hanya mendapat angka rumahnya.
 
-### SB-8 · Retensi foto
-- [ ] `photos_expiring()`; Edge Function `cleanup-photos` (hapus lewat Storage API, isi `photo_deleted_at`, maksimal 500 per jalan)
-- [ ] Email peringatan mingguan ke admin aktif (library SMTP Deno, sudah disetujui)
-- [ ] `pg_cron` + `pg_net` harian 02.00 WIB dengan `CRON_SECRET`
+### SB-8 · Retensi foto ✔
+- [x] `photos_expiring()`; Edge Function `cleanup-photos` (hapus lewat Storage API, isi `photo_deleted_at`, maksimal 500 per jalan)
+- [x] Email peringatan mingguan ke admin aktif (library SMTP Deno, sudah disetujui)
+- [x] `pg_cron` + `pg_net` harian 02.00 WIB dengan `CRON_SECRET`
 - Selesai jika: lokal, foto dengan tanggal lewat retensi terhapus dari storage dan barisnya tetap ada; foto dalam masa peringatan muncul di `photos_expiring()`; email masuk ke Mailpit.
 
 ---
