@@ -17,7 +17,8 @@ Ganti `<ref>` dengan project ref Supabase (kode di URL `supabase.com/dashboard/p
 - [x] Kode v6 di-merge ke `main` (2026-12-18). Kode v5 (Go + PocketBase) tersimpan di tag `v5-pocketbase`.
 - [x] 1 login CLI, 2 migrasi (`db push`), 3 Edge Functions + secret (kecuali `SMTP_USER`/`SMTP_PASS`/`SMTP_FROM`), 4 Vault + cron, 5 Site URL/redirect/password, 6 Vercel root `frontend` + env
 - [x] 5 SMTP Gmail (`edusampah.ubk@gmail.com`) + template email; secret `SMTP_USER`/`SMTP_PASS`/`SMTP_FROM`
-- [ ] 7 admin pertama, 8 verifikasi live
+- [x] 7 admin pertama (undangan ke `edusampah.ubk@gmail.com`)
+- [ ] 8 verifikasi live
 - [ ] Situs lama di Raspberry Pi dihentikan (hanya atas persetujuan user, setelah versi Vercel terverifikasi)
 
 ---
@@ -117,16 +118,18 @@ Project → Settings:
 
 ## 7. Admin pertama
 
-1. Buka `https://<app>.vercel.app/daftar`, daftar dengan email admin, lalu klik tautan konfirmasi di email.
-2. Dashboard Supabase → SQL Editor:
+`/daftar` butuh minimal satu RT, sedangkan RT dibuat oleh admin. Karena itu admin pertama dibuat lewat undangan. Secret key hanya dipakai di terminal, tidak disimpan dan tidak ditampilkan:
 
-   ```sql
-   update public.profiles
-   set role = 'admin', status = 'aktif', rt_id = null
-   where id = (select id from auth.users where email = '<email-admin>');
-   ```
+```bash
+R=<ref>; SK=$(npx supabase projects api-keys --project-ref $R --reveal --yes -o json | grep -oE 'sb_secret_[A-Za-z0-9_-]+' | head -1)
+curl -X POST "https://$R.supabase.co/auth/v1/invite?redirect_to=https%3A%2F%2F<app>.vercel.app%2Fakun%2Fpassword" \
+  -H "apikey: $SK" -H "Content-Type: application/json" -d '{"email":"<email-admin>","data":{"name":"Admin EduSampah"}}'; unset SK
+npx supabase db query --remote --yes "update public.profiles set role='admin', status='aktif', rt_id=null where id=(select id from auth.users where email='<email-admin>')"
+```
 
-3. Masuk lagi di `/masuk`, dan akun akan diarahkan ke `/admin`. Admin berikutnya cukup diundang dari **Admin → Akun admin**.
+Penerima membuat kata sandi dari email undangan, lalu masuk di `/masuk` dan diarahkan ke `/admin`. Admin berikutnya cukup diundang dari **Admin → Akun admin**.
+
+Status: admin pertama `edusampah.ubk@gmail.com` diundang 2026-12-18.
 
 ## 8. Verifikasi live (dari HP)
 

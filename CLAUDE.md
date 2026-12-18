@@ -25,7 +25,7 @@ Rule: after finishing or pausing any task, update this section before ending the
 - **Next:** see `docs/DEPLOY.md`.
   - SMTP Gmail (`edusampah.ubk@gmail.com`) and the Indonesian templates are live, and all `SMTP_*` secrets are set.
   - The Gmail App Password is in `~/.config/edusampah/gmail-app-password`, outside the repo. Never write it into repo files.
-  - Remaining: first admin (the user registers at `/daftar`, then run the SQL in DEPLOY.md step 7), live check (step 8), admin review of the seed content, then stop the Pi stack (only with the user's approval).
+  - First admin `edusampah.ubk@gmail.com` was invited and set to admin/aktif. Remaining: the user sets a password from the invite email; live check (step 8), admin review of the seed content, then stop the Pi stack (only with the user's approval).
 - **Repo:** `origin` = `edusampahubk-cloud/edusampah` via SSH alias `github.com-edusampah` (repo-local `core.sshCommand`).
 - **Dev tip:** `vite preview` dies when `npm run build` replaces `build/`. Stop the preview, build, then start it again.
 
