@@ -4,64 +4,88 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-EduSampah is an education-only website about household waste management, in Indonesian. `docs/SPEC.md` (v6) is the source of truth, and `docs/PLAN.md` is the task list (`BE-x` / `FE-x` / `OPS-x`, checkpoints C5–C8). Read the relevant SPEC section before building a task, and tick its checkbox in PLAN.md when done. All docs and UI text are in Indonesian.
+EduSampah is a website, in Indonesian, about household waste management. It has an education part (articles, processing methods, guides, quizzes, challenges) and **Gaslah**, a pickup service for sorted waste with three roles: admin, petugas and warga. `docs/SPEC.md` (v6) is the source of truth. `docs/PLAN.md` is the task list (`SB-x` / `FE-x` / `OPS-x`, checkpoints C5–C8). Read the relevant SPEC section before building a task, and tick its checkbox in PLAN.md when done. All docs and UI text are in Indonesian. `docs/SETUP-AKUN.md` explains the cloud accounts (Gmail SMTP, Supabase, Vercel).
 
-v5 (2026-12-04, user decision): the innovation directory, map, Google Form CSV import, operator accounts and PTS/kecamatan data were removed. They were replaced by "Contoh Pengolahan Sampah" (collection `methods`), with eco-enzyme as the highlight. The old code is in git history (commits `0941792`, `01b5df6`). Do not bring innovation features back unless the user asks.
+History:
+- v5 (2026-12-04, user decision) removed the innovation directory and map. Do not bring them back unless the user asks.
+- v6 (2026-12-18) moved from Go + PocketBase on a Raspberry Pi to Supabase + Vercel. The last v5 code is tagged `v5-pocketbase`.
 
 ## Progress log
 
 Rule: after finishing or pausing any task, update this section before ending the turn. Overwrite "Last" and "Next"; do not append history (git log has that). When the user asks "terakhir kerjain sampai mana", answer from this section first, then check `git log -5` and `git status` to confirm.
 
-- **Last (2026-12-04):** Deployed to the Pi, release `e5cf70e` (`~/docker/edusampah/.env` holds the tag). End-to-end trace passed locally and read-only on the Pi; rollback tested. `3_settings.go` sets daily backup, `CF-Connecting-IP` trusted proxy and rate limits.
-- **In progress (2026-12-18):** v6 on branch `supabase` (from `backend` @ `aa3dfc4`): backend PocketBase/Go → Supabase, frontend hosting → Vercel, new feature **Gaslah** (waste pickup; roles admin / petugas / warga). User approved the switch and `@supabase/supabase-js`. `docs/SPEC.md` and `docs/PLAN.md` rewritten to v6 (draft, uncommitted). The Architecture section below still describes v5 until OPS-8.
-- **Next:** SB-1, SB-2 done (`npm test` at root = pgTAP + label check). Next SB-3 (seed content migration from `backend/migrations/data/seed/*.json`). Repo `origin` = `edusampahubk-cloud/edusampah` via SSH alias `github.com-edusampah` (repo-local `core.sshCommand`). User linked the repo to Supabase (GitHub integration: merges to the production branch, probably `main`, apply migrations to prod; do not merge to `main` until the user confirms) and to Vercel (root dir must be `frontend`). User still has to create the Gmail SMTP account (`docs/SETUP-AKUN.md`).
+- **Last (2026-12-18):**
+  - SB-1..SB-8, FE-13..FE-19 and OPS-8 are done and merged to `main`.
+  - Checks passed: 65/65 pgTAP tests, `svelte-check` with 0 errors, and an ad hoc Playwright flow (register → confirm email → admin approve → petugas record with photo → warga dashboard; content editor with cover).
+- **Next:** OPS-5..OPS-7 (cloud deploy, see PLAN). These need the user's accounts:
+  - Supabase: migrations applied via the GitHub integration or `npx supabase db push`; Edge Functions deploy and secrets; Vault secrets `project_url` / `cron_secret`; Auth Site URL, redirect URLs, SMTP and Indonesian email templates (`supabase/templates/`); first admin.
+  - Vercel: root dir `frontend`, env vars `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`.
+  - The v5 stack on the Pi keeps running until the user approves stopping it.
+- **Repo:** `origin` = `edusampahubk-cloud/edusampah` via SSH alias `github.com-edusampah` (repo-local `core.sshCommand`).
 - **Dev tip:** `vite preview` dies when `npm run build` replaces `build/`. Stop the preview, build, then start it again.
 
 ## SvelteKit 3 notes
 
 The frontend uses SvelteKit 3 (newer than most training data):
 - Kit config lives in `vite.config.ts` (`sveltekit({ adapter, ... })`); there is no `svelte.config.js`.
-- `$lib` is replaced by package subpath imports: `import { pb } from '#lib/pb.ts'` (the `.ts` extension is required).
+- `$lib` is replaced by package subpath imports: `import { sb } from '#lib/supabase.ts'` (the `.ts` extension is required).
+- Env vars are declared in `src/env.ts` with `defineEnvVars` and imported from `$app/env/public`. `$env/static/public` is deprecated and has no types.
 - `goto(url, { replace: true, reset: false })` replaces the old `replaceState` / `noScroll` / `keepFocus` options.
-- `labels.json` is imported by relative path in `src/lib/labels.ts`; `server.fs.allow` lets Vite read it.
-- PocketBase filter on a multi-select field: `field:each ?= "x"` (exact element match). `field ?= "x"` does not match.
+- A component's `<script>` cannot export types. Put shared types in a `.ts` file or in `<script module>`.
 
 ## Commands
 
-`make test` (go test + svelte-check), `make build` (arm64 images, tag = git short SHA), `make ship deploy` (to the Pi), `make local` (amd64 compose test on :8092, data in /tmp/edusampah-data). Raw commands:
-
 ```bash
-cd backend && go run . serve --http=127.0.0.1:8095 --dir=./pb_data   # backend (dev; migrations + seed run on first start)
-cd frontend && npm run dev                                           # frontend; Vite proxies /api -> :8095
-cd backend && go test ./...                                          # backend tests
-cd backend && go test -run TestAccessRules ./...                     # single Go test
-cd frontend && npm run check                                         # svelte-check
-cd frontend && npm run build                                         # static site in frontend/build
-docker buildx build --platform linux/arm64 -t edusampah-backend:TAG --load backend/
+npx supabase start                 # local Supabase (Docker): API :54321, Studio :54323, Mailpit :54324 (make db)
+npx supabase db reset              # re-run migrations + supabase/seed.sql (demo users, password edusampah123)
+npm test                           # at root: pgTAP (supabase/tests) + label check
+npx supabase test db               # pgTAP only
+npx supabase functions serve --env-file supabase/functions/.env   # Edge Functions locally
+cd frontend && npm run dev         # frontend :5173 (needs frontend/.env.local, see .env.example)
+cd frontend && npm run check       # svelte-check
+cd frontend && npm run build       # static site in frontend/build
 ```
+
+Demo accounts after `db reset`, all `@edusampah.local`:
+- `admin@`
+- `petugas1@`, `petugas2@`
+- `warga1@`..`warga6@` (active), `warga7@` (waiting for approval), `warga8@` (rejected)
 
 ## Architecture
 
-- **backend/** — Go module `edusampah`, PocketBase used as a library (single binary, SQLite). No repository/service layers on top of PocketBase. Collections and API rules are defined in Go migrations (`migrations/1_collections.go`). Seed content is loaded once by `migrations/2_seed.go` from `migrations/data/seed/*.json`, and only when a collection is empty. `methods.json` links a guide by `guide_slug`. The only custom route is `GET /api/edusampah/health`; everything else is the standard PocketBase REST API.
-- **frontend/** — SvelteKit 3 with `adapter-static`, SPA mode (`fallback: 'index.html'`, `ssr = false`). Each route loads data in `+page.ts` via the `pocketbase` JS SDK at the same origin (`new PocketBase('/')`). Quiz and challenge progress is stored only in `localStorage` (`src/lib/progress.ts`); there are no visitor accounts.
-- **Production** — nginx (`web` container) serves static files and proxies `/api/` to the `backend` container; `/_/` (PocketBase admin) returns 404 publicly and is reached only via SSH tunnel to port 8093. Runs on a Raspberry Pi 4 behind Cloudflare Tunnel (`edusampah.zipzip.my.id` → `localhost:8092`).
+- **supabase/** — Postgres schema, RLS, RPC and storage in SQL migrations (`migrations/*.sql`):
+  - `base`: `profiles`, `app_role()`.
+  - `content`: education tables, `set_slug()`, bucket `konten`.
+  - `seed_content`: initial content, inserted only into empty tables.
+  - `gaslah`: `rts`, `pickups`, `settings`, bucket `bukti-angkut`, RPCs.
+  - `retention`: `pg_cron` job that calls the `cleanup-photos` function.
+  - pgTAP tests are in `tests/`. Edge Functions (Deno) are in `functions/`: `admin-users` (invite by email; checks the caller is an admin) and `cleanup-photos` (photo retention plus weekly warning email to admins via nodemailer/SMTP; requires the `x-cron-secret` header).
+- **frontend/** — SvelteKit 3 with `adapter-static`, SPA mode (`fallback: 'index.html'`, `ssr = false`), hosted on Vercel (`vercel.json`: rewrite to `/index.html`, headers). Each route loads data in `+page.ts` with `sb` from `#lib/supabase.ts`.
+  - Route groups: public pages, account pages (`/masuk`, `/daftar`, `/akun/...`), `/warga`, `/petugas` and `/admin`. Each app group has a `+layout.ts` guard, `requireRole()` in `#lib/auth.ts`; page loaders `await parent()` first.
+  - Quiz and challenge progress is stored only in `localStorage`.
 
 ### Cross-cutting points
 
-- **`backend/labels.json` is the single source of select labels** (`category`, `difficulty`). The frontend imports it by relative path. `TestLabelsMatchSchema` checks that its codes match the select values in the migration. Because the frontend reads a file outside its folder, the frontend image must be built with the repo root as context: `docker buildx build -f frontend/Dockerfile .`.
-- **Authorization lives in PocketBase API rules** (`RuleAdmin` in `1_collections.go`). Every dashboard user is an admin; there is no public sign-up. The public sees only `published = true`. Inactive users are blocked by the auth rule `active = true`, and every rule also checks `@request.auth.active`, so old tokens stop working too.
-- **Slugs** are generated by a model hook (`hooks.go`) when empty, with `-2`, `-3` suffixes on collision.
-- **Illustrations are inline SVG/emoji drawn in code** (`HeroScene`, `EcoJar`, `MethodCard` fallback art); no external images, so no licensing issue. A method's uploaded `cover` replaces its emoji art.
-- **Dashboard is config-driven:** `sections` in `frontend/src/lib/admin.ts` maps `/dashboard/<key>` to a collection and its form fields. To add a field, add it to the migration and to `sections`; the list and editor pages are generic. The editor sits in `{#key pathname}` so its state resets per record.
+- **Authorization lives in RLS and security definer functions.** `app_role()` returns a role only when the profile `status = 'aktif'`, so waiting, rejected and deactivated users lose access, including with old tokens.
+  - Self sign-up always creates warga/menunggu (trigger `handle_new_user`). Roles and status change only through `admin_update_user`.
+  - Petugas see only active warga in their own RTs and may edit only today's records.
+  - Every new function needs `revoke execute ... from public, anon`, because Supabase grants it by default.
+- **Service key never leaves Edge Functions.** The frontend uses only the publishable key.
+- **`frontend/src/lib/labels.json` is the single source of select labels** (`category`, `difficulty`). `scripts/check-labels.mjs` (part of `npm test`) checks that it matches the SQL domains.
+- **Images are compressed in the browser** (`#lib/image.ts`, WebP) before upload: proof photos ≤ 60 KB, content images ≤ 250 KB. Proof photos are private (signed URLs via `photoUrls`); content images are public.
+- **Admin content editor is config-driven:** `sections` in `#lib/admin.ts` maps `/admin/<key>` to a table and its form fields. To add a field, add it to a migration and to `sections`. The editor sits in `{#key pathname}` so its state resets per record.
+- **PostgREST embeds:** `rts` and `profiles` are linked by two FKs, so name the one you mean (`profiles!profiles_rt_id_fkey`, `profiles!rts_petugas_id_fkey`).
 - **Rich text** (`body` of articles and methods) is rendered with `{@html}`: it is written by trusted admins only.
+- **Illustrations are inline SVG/emoji drawn in code**; no external images, so no licensing issue.
 
 ## Constraints
 
-- Ask before adding any dependency beyond PocketBase, SvelteKit and the `pocketbase` JS SDK. No CSS framework: plain per-component CSS plus global CSS variables in `frontend/src/app.css`.
-- Ask before changing the collection schema once production data exists. Before that, edit `1_collections.go` directly; there is no production DB yet.
-- Never build images or run `npm`/`go` on the Pi. Deploy touches only `~/docker/edusampah/` and `/mnt/ssd/edusampah/`. Do not touch other compose stacks, `shared-postgres` or `cloudflared` on the Pi.
-- Never commit `pb_data/` or `.env`.
-- Text on `--hijau-500` (`#8BC34A`) must use `--hijau-900`, not white (white fails WCAG AA). Logo areas (header and footer) need a white background because the UBK logo is not transparent.
+- Ask before adding dependencies. Already approved: SvelteKit, `@supabase/supabase-js`, the Supabase CLI, and nodemailer (Edge Function only). No CSS framework: plain per-component CSS plus global CSS variables in `frontend/src/app.css`.
+- Schema changes go in new migration files once production has data. Do not edit already-applied migrations.
+- Never put the Supabase service/secret key in the frontend or the repo. Never commit `.env`, `.env.local`, `supabase/functions/.env` or `supabase/.temp/`.
+- Merges to `main` deploy: the Supabase GitHub integration applies migrations, and Vercel builds the frontend.
+- Pi (v5, still live until the user approves stopping it): do not touch other compose stacks, `shared-postgres` or `cloudflared`.
+- Text on `--hijau-500` (`#8BC34A`) must use `--hijau-900`, not white (white fails WCAG AA). Logo areas need a white background because the UBK logo is not transparent.
 - Seed content (especially eco-enzyme ratios, fermentation time and safety claims) must be reviewed by an admin before public release.
-- Go: `gofmt`, wrap errors with `fmt.Errorf("...: %w", err)`. Svelte: TypeScript, local state first, Indonesian text inline (no i18n).
-- Tests: `backend/hooks_test.go` (using `tests.NewTestApp`) covers access rules, slugs, seed counts and labels. Frontend is checked with `svelte-check`; quiz/challenge flows are checked ad hoc with Playwright, and there is no E2E framework in the repo.
+- Svelte: TypeScript, Svelte 5 runes, local state first, Indonesian text inline (no i18n). SQL: RLS on every table, explicit grants.
+- Tests: pgTAP in `supabase/tests/` covers RLS per role, triggers, RPCs and seed counts. The frontend is checked with `svelte-check`; flows are checked ad hoc with Playwright, and there is no E2E framework in the repo.

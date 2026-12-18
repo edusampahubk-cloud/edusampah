@@ -1,34 +1,21 @@
-# Images are built here (never on the Pi) and shipped with docker save | ssh docker load.
-PI       ?= myrpi@192.168.1.222
-PI_DIR   ?= docker/edusampah
-TAG      ?= $(shell git rev-parse --short HEAD)
-PLATFORM ?= linux/arm64
-IMAGES    = edusampah-backend:$(TAG) edusampah-web:$(TAG)
+# EduSampah v6: Supabase (backend) + Vercel (frontend). Lihat docs/SETUP-AKUN.md untuk akun cloud.
+.PHONY: db dev functions test build reset
 
-.PHONY: dev test build ship deploy local
+db: ## Supabase lokal (Docker): API :54321, Studio :54323, Mailpit :54324
+	npx supabase start
 
-dev: ## backend on :8095 + vite dev server
-	cd backend && go run . serve --http=127.0.0.1:8095 --dir=./pb_data & \
+dev: ## frontend :5173 (butuh `make db` dan frontend/.env.local)
 	cd frontend && npm run dev
 
-test:
-	cd backend && go test ./...
+functions: ## Edge Functions lokal (butuh supabase/functions/.env)
+	npx supabase functions serve --env-file supabase/functions/.env
+
+test: ## pgTAP + cek label + svelte-check
+	npm test
 	cd frontend && npm run check
 
-build:
-	docker buildx build --platform $(PLATFORM) -t edusampah-backend:$(TAG) --load backend/
-	docker buildx build --platform $(PLATFORM) -t edusampah-web:$(TAG) -f frontend/Dockerfile --load .
+build: ## situs statis di frontend/build
+	cd frontend && npm run build
 
-ship:
-	docker save $(IMAGES) | gzip | ssh $(PI) 'gunzip | docker load'
-	ssh $(PI) 'mkdir -p $(PI_DIR)'
-	scp deploy/docker-compose.yml $(PI):$(PI_DIR)/docker-compose.yml
-
-deploy:
-	ssh $(PI) 'cd $(PI_DIR) && EDUSAMPAH_TAG=$(TAG) docker compose up -d && echo EDUSAMPAH_TAG=$(TAG) > .env'
-
-# Local compose test with native images and a scratch data dir.
-local:
-	$(MAKE) build PLATFORM=linux/amd64
-	mkdir -p /tmp/edusampah-data && chmod 777 /tmp/edusampah-data
-	EDUSAMPAH_TAG=$(TAG) EDUSAMPAH_DATA=/tmp/edusampah-data docker compose -f deploy/docker-compose.yml up -d
+reset: ## ulang migrasi + seed demo lokal
+	npx supabase db reset

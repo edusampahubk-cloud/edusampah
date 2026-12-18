@@ -326,7 +326,7 @@ edu-sampah/
 └── Makefile                      # dev, test, db-reset, db-push, deploy-fn
 ```
 
-`backend/`, `deploy/`, `frontend/Dockerfile`, dan `frontend/nginx/` dihapus setelah migrasi selesai. Kode lama tetap ada di branch `backend`.
+`backend/`, `deploy/`, `frontend/Dockerfile`, dan `frontend/nginx/` dihapus setelah migrasi selesai. Kode lama tetap ada di branch `backend` dan tag `v5-pocketbase`.
 
 ## 8. Perintah
 
