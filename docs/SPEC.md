@@ -1,247 +1,375 @@
 # SPEC — EduSampah
 
-Status: v5 · 2026-12-04
-Sumber: `docs/prompt.md`, arahan user 2026-12-04 ("inovasi dihapus; ganti dengan contoh pengolahan sampah; web berbasis edukasi termasuk eco-enzyme")
-Domain: `edusampah.zipzip.my.id`
+Status: v6 · 2026-12-18 (keputusan terbuka dijawab user 2026-12-18, lihat §14)
+Sumber: `docs/prompt.md`, arahan user 2026-12-04 (v5: edukasi + contoh pengolahan), arahan user 2026-12-18 (v6: pindah ke Supabase + Vercel; fitur pengangkutan sampah **Gaslah**)
+Domain: belum ditentukan. Sementara memakai domain bawaan Vercel (`<project>.vercel.app`)
 
-Perubahan dari v4: direktori inovasi, peta inovasi, import CSV Google Form, akun operator PT, data PTS, dan data kecamatan dihapus. Diganti bagian edukasi **Contoh Pengolahan Sampah** (koleksi `methods`), dengan eco-enzyme sebagai sorotan.
+Perubahan dari v5:
+- Backend Go + PocketBase di Raspberry Pi diganti **Supabase** (Postgres, Auth, Storage, Edge Functions). Frontend di-hosting di **Vercel**. Keduanya memakai free tier.
+- Fitur baru **Gaslah**: petugas angkut sampah yang sudah terpilah dari rumah warga. Jadwal dibagi per RT, dan setiap rumah mendapat estimasi jam jemput. Ada tiga peran login: **admin**, **petugas** (petugas Gaslah), dan **warga** (satu akun per rumah).
+- Bagian edukasi v5 (materi, contoh pengolahan, panduan, kuis, tantangan) tetap sama dan tetap bisa dibuka tanpa login.
 
 ## 1. Objective
 
-EduSampah adalah website edukasi pengelolaan sampah rumah tangga berbahasa Indonesia. Pengunjung belajar mengenal jenis sampah, memilah, melihat contoh pengolahan sampah (eco-enzyme, kompos, maggot BSF, biopori, pupuk organik cair, bank sampah, ecobrick, kerajinan daur ulang), lalu mempraktikkannya lewat panduan, kuis, dan tantangan aksi.
+EduSampah adalah website edukasi pengelolaan sampah rumah tangga berbahasa Indonesia, sekaligus aplikasi layanan angkut sampah **Gaslah**.
+
+- **Edukasi (publik):** pengunjung belajar mengenal jenis sampah, memilah, melihat contoh pengolahan sampah (eco-enzyme, kompos, maggot BSF, biopori, pupuk organik cair, bank sampah, ecobrick, kerajinan daur ulang), lalu mempraktikkannya lewat panduan, kuis, dan tantangan aksi.
+- **Gaslah (perlu login):** Gaslah adalah petugas angkut sampah yang sudah dipilah warga. Admin mengatur jadwal per RT, petugasnya, dan estimasi jam jemput tiap rumah. Petugas mencatat berat sampah per kategori dan foto bukti di setiap rumah yang diambil. Warga melihat jadwal dan estimasi jam jemputnya, kontak WhatsApp petugasnya, dan jumlah sampah yang sudah terkumpul.
 
 Konteks: dikembangkan dalam KKN Tematik Sampah Tuntas 2026, didukung Universitas Bhakti Kencana dan LLDIKTI Wilayah IV, untuk warga Kota Bandung, Kabupaten Bandung, Kabupaten Bandung Barat, Kota Cimahi, dan Kabupaten Sumedang.
 
 ### Target pengguna
 
-| Peran | Login | Kemampuan |
-|---|---|---|
-| Pengunjung (masyarakat, mahasiswa) | Tidak | Baca materi, contoh pengolahan, dan panduan; main kuis; ikut tantangan |
-| Admin | Ya (akun dibuat admin lain atau superuser) | CRUD semua konten, kelola akun admin |
+| Peran | Login | Cara dapat akun | Kemampuan |
+|---|---|---|---|
+| Pengunjung | Tidak | — | Baca materi, contoh pengolahan, dan panduan; main kuis; ikut tantangan |
+| Warga (per rumah) | Ya | Daftar sendiri lalu **diverifikasi admin**, atau diundang admin lewat email | Lihat jadwal angkut dan estimasi jam jemput, kontak WA petugas, riwayat dan total sampah (filter 1 minggu / 1 bulan / 1 tahun), dashboard |
+| Petugas Gaslah | Ya | Diundang admin lewat email | Lihat jadwal angkut, catat sampah per rumah (kg per kategori + foto bukti), dashboard |
+| Admin | Ya | Diundang admin lain; admin pertama dibuat lewat dashboard Supabase | Kelola jadwal per RT, estimasi jam jemput, petugas, warga (undang, verifikasi, nonaktifkan); kelola konten edukasi; dashboard ringkasan; peringatan retensi foto |
 
 ### Kriteria sukses
 
-- Semua halaman publik bisa dibuka tanpa login.
-- Pengunjung bisa menyelesaikan satu kuis dan melihat skor serta pembahasan.
-- Pengunjung bisa membaca contoh eco-enzyme lengkap (bahan, hasil, manfaat, cara singkat, keamanan) dan langsung membuka panduannya.
-- Aplikasi berjalan di Raspberry Pi 4 dengan RAM proses < 100 MB.
+- Semua halaman edukasi bisa dibuka tanpa login.
+- Warga yang mendaftar sendiri tidak bisa melihat data apa pun sebelum admin memverifikasinya.
+- Petugas bisa mencatat satu pengambilan (4 kategori kg + foto dari kamera HP) dalam kurang dari 1 menit di jaringan seluler.
+- Warga hanya melihat data rumahnya sendiri. Petugas hanya melihat rumah di RT yang dipegangnya.
+- Admin mendapat peringatan sebelum foto bukti dihapus karena masa simpan.
+- Biaya hosting Rp0 (Supabase Free + Vercel Hobby).
 
 ## 2. Keputusan teknis
 
 | Area | Pilihan | Alasan |
 |---|---|---|
-| Backend | Go + PocketBase (dipakai sebagai library Go) | Satu binary. Auth, REST API, SQLite, upload file, backup sudah tersedia. RAM ~30–50 MB |
-| Database | SQLite (bawaan PocketBase), file di SSD Pi | Tanpa server DB |
-| Frontend | SvelteKit 3 + `adapter-static` (SPA), disajikan nginx | Build jadi file statis. nginx juga mem-proxy `/api` ke backend |
-| Progres kuis & tantangan | `localStorage` browser | Tanpa login, tanpa beban server |
-| Hosting | Raspberry Pi 4 (`myrpi@192.168.1.222`), 1 docker compose (backend + web) | Image arm64 di-build di laptop, dikirim lewat `docker save \| ssh docker load`. Lihat bagian 9 |
-| Akses publik | Cloudflare Tunnel | Tanpa buka port router, HTTPS otomatis |
-| Styling | CSS biasa per komponen Svelte + CSS variables global | Tanpa framework CSS |
-| Font | System font stack | Tanpa unduh webfont |
+| Database | Supabase Postgres | Free tier 500 MB. Aturan akses ditulis sebagai Row Level Security (RLS) |
+| Auth | Supabase Auth (email + password, undangan email) | Pendaftaran, verifikasi email, undangan, reset password sudah tersedia |
+| File | Supabase Storage (object storage, API kompatibel S3) | Bucket publik `konten` (gambar edukasi), bucket privat `bukti-angkut` (foto bukti, dengan retensi) |
+| Logika server | SQL (trigger, fungsi RPC) + Edge Function `admin-users` dan `cleanup-photos` | Hanya operasi yang butuh service key (undang user, hapus file storage) yang memakai Edge Function |
+| Tugas terjadwal | `pg_cron` + `pg_net` (tersedia di free tier) | Memanggil `cleanup-photos` setiap hari |
+| Frontend | SvelteKit 3 + `adapter-static` (SPA), di-hosting Vercel (Hobby) | Build jadi file statis; tanpa server Node |
+| Klien data | `@supabase/supabase-js` | Menggantikan SDK `pocketbase` (disetujui user 2026-12-18) |
+| Tooling lokal | Supabase CLI lewat `npx supabase` (butuh Docker) | Menjalankan Supabase lokal, migrasi, dan test pgTAP |
+| Email | SMTP eksternal. Selama domain belum ada: Gmail SMTP dengan akun Gmail khusus + App Password (±500 email/hari) | SMTP bawaan Supabase hanya untuk uji coba dan dibatasi beberapa email per jam. Resend/Brevo butuh domain sendiri agar email tidak masuk spam |
+| Progres kuis & tantangan | `localStorage` browser | Tidak berubah dari v5 |
+| Styling | CSS biasa per komponen + CSS variables global | Tanpa framework CSS. Grafik dashboard dibuat dengan CSS/SVG, tanpa library chart |
 
-Hal yang sengaja tidak dipakai: container registry, Redis/cache, akun pengunjung, leaderboard, peta.
+Batasan free tier yang memengaruhi desain:
+- **Supabase Free** menjeda project yang tidak aktif 7 hari. Dengan petugas mencatat setiap hari, project tetap aktif. Tidak ada backup yang bisa diunduh, jadi admin perlu ekspor berkala (lihat §9).
+- **Storage 1 GB.** Semua gambar dikompres di browser sebelum diunggah (§4.6). Foto bukti ±50 KB, jadi 1 GB cukup untuk ±20.000 foto. Foto lebih tua dari masa retensi dihapus otomatis, dengan peringatan ke admin lebih dulu (§3.3 butir 6).
+- **Transformasi gambar Supabase** (thumbnail) hanya ada di paket berbayar. Gambar dikecilkan di browser sebelum diunggah, seperti di v5.
+- **Vercel Hobby** hanya untuk penggunaan non-komersial.
+
+Hal yang sengaja tidak dipakai: server backend sendiri, peta, notifikasi push, pembayaran online, library chart.
 
 ## 3. Fitur
 
-### 3.1 Publik (tanpa login)
+### 3.1 Edukasi publik (tanpa login)
 
-1. **Beranda** — hero, kartu "Kenali 4 jenis sampah" (organik, anorganik, B3, residu; tautan ke materi per kategori), sorotan eco-enzyme (perbandingan 1:3:10, tautan ke contoh, panduan, dan kuis), contoh pengolahan, materi terbaru, ajakan ikut tantangan.
-2. **Materi edukasi (artikel)** — daftar dengan filter kategori (Organik, Anorganik, B3, Residu, Umum) dan pencarian judul. Detail: isi rich text dan gambar sampul.
-3. **Contoh pengolahan sampah** (`/pengolahan`) — daftar cara mengolah sampah, filter jenis sampah. Detail: ringkasan, sampah yang bisa diolah, hasil, manfaat, tingkat kesulitan, durasi, penjelasan lengkap (cara kerja, cara singkat, tips, kesalahan umum, keamanan), dan tombol ke panduan langkah demi langkah jika ada.
-4. **Panduan praktis** — langkah demi langkah (memilah 3 wadah, kompos Takakura, maggot BSF, eco-enzyme). Setiap langkah punya judul, isi, dan gambar opsional. Ada checklist alat/bahan.
-5. **Kuis interaktif** — pilihan ganda, satu soal per layar, benar/salah + pembahasan, skor akhir. Skor terbaik di `localStorage`. Termasuk kuis "Mengenal Eco-Enzyme".
-6. **Tantangan aksi** — durasi hari dan checklist harian. Progres di `localStorage`. Badge saat selesai.
-7. **Tentang** — tujuan EduSampah, konteks KKN Tematik Sampah Tuntas 2026, pendukung, privasi.
+Sama dengan v5:
+1. **Beranda** — hero, kartu "Kenali 4 jenis sampah", sorotan eco-enzyme, contoh pengolahan, materi terbaru, ajakan ikut tantangan. Ditambah ajakan "Daftar layanan Gaslah" dan tombol masuk.
+2. **Materi edukasi** — filter kategori dan pencarian judul.
+3. **Contoh pengolahan sampah** (`/pengolahan`).
+4. **Panduan praktis** — langkah demi langkah dengan gambar opsional dan checklist bahan.
+5. **Kuis interaktif** — skor terbaik di `localStorage`.
+6. **Tantangan aksi** — progres di `localStorage`.
+7. **Tentang** — ditambah kebijakan privasi data Gaslah (data apa yang disimpan, siapa yang bisa melihat).
 
-### 3.2 Dashboard (`/dashboard`, perlu login admin)
+### 3.2 Akun (semua peran)
 
-- CRUD materi, contoh pengolahan, panduan, kuis (+ soal), tantangan.
-- Buat, nonaktifkan, dan reset password akun admin.
+- **Daftar** (`/daftar`, khusus warga): email, password, nama kepala keluarga, nomor WA, alamat (jalan/nomor rumah), lalu pilih **RT** dari daftar RT yang dilayani Gaslah. Setelah konfirmasi email, status akun **menunggu verifikasi**. Warga hanya melihat halaman "Akun sedang menunggu verifikasi admin" sampai disetujui.
+- **Masuk** (`/masuk`): email + password. Setelah masuk, diarahkan sesuai peran: admin → `/admin`, petugas → `/petugas`, warga → `/warga`.
+- **Lupa password** dan **atur password** (dari tautan undangan atau reset).
+- **Profil**: ubah nama, nomor WA, alamat. Peran, status, RT, dan estimasi jam jemput hanya bisa diubah admin.
 
-Superuser PocketBase (`/_/`) hanya untuk pengelola teknis (backup, debugging), dan hanya bisa dibuka lewat SSH tunnel.
+### 3.3 Admin
 
-## 4. Model data (koleksi PocketBase)
+1. **Dashboard ringkasan** — filter periode (1 minggu, 1 bulan, 1 tahun):
+   - total sampah terkumpul (kg) per kategori: organik, anorganik, B3, residu;
+   - grafik batang per minggu (atau per bulan untuk periode 1 tahun), ditumpuk per kategori;
+   - jumlah rumah aktif, jumlah pengambilan, dan rekap per petugas;
+   - progres hari ini: rumah terjadwal vs sudah dicatat;
+   - jumlah warga menunggu verifikasi (tautan ke daftar).
+2. **Jadwal per RT** — CRUD RT (RT, RW, kelurahan, kecamatan) beserta jadwalnya: hari angkut (bisa lebih dari satu), jam mulai–selesai, petugas, keterangan, aktif/nonaktif.
+   - Halaman detail RT menampilkan rumah-rumah di RT itu, diurutkan sesuai urutan jemput. Admin mengatur **estimasi jam jemput** tiap rumah, misalnya 07.15 atau 07.30.
+   - Tombol "Isi otomatis" membagi rentang jam RT secara merata ke rumah sesuai urutan. Admin bisa mengubahnya per rumah.
+3. **Petugas** — undang lewat email (nama, nomor WA), ubah nama/nomor WA, nonaktifkan.
+4. **Warga** — undang lewat email (akun langsung aktif); verifikasi pendaftar (setujui / tolak); pindah RT dan atur estimasi jam jemput; nonaktifkan. Pendaftar yang ditolak bisa diaktifkan kembali oleh admin dengan email yang sama.
+5. **Data pengambilan** — daftar semua pengambilan dengan filter tanggal, petugas, dan RT. Bisa melihat foto dan mengoreksi data.
+6. **Retensi foto bukti** — masa simpan foto diatur admin (default 365 hari, peringatan 14 hari sebelumnya).
+   - Dashboard admin menampilkan peringatan: "N foto bukti akan dihapus dalam X hari", dengan tautan ke daftar foto tersebut. Admin bisa mengunduh foto satu per satu bila perlu disimpan.
+   - Setelah lewat masa retensi, file foto dihapus dari storage. Data kg dan tanggal tetap ada, dan riwayat menampilkan "Foto sudah dihapus (lewat masa simpan)".
+   - Peringatan juga dikirim lewat email ke semua admin aktif seminggu sekali selama ada foto yang akan dihapus.
+7. **Konten edukasi** — CRUD materi, contoh pengolahan, panduan, kuis (+ soal), tantangan (sama dengan v5).
+8. **Admin** — undang admin lain, nonaktifkan.
 
-Semua koleksi punya `id`, `created`, `updated`. Koleksi konten punya `title`, `slug` (unik, dibuat otomatis dari judul jika kosong, akhiran `-2`, `-3` jika bentrok), dan `published` bool.
+### 3.4 Petugas
 
-**users** (auth collection bawaan) — tambahan `active` bool. Semua user adalah admin (tidak ada pendaftaran publik).
+1. **Jadwal hari ini** (halaman utama petugas): RT yang dijadwalkan hari ini, lalu daftar rumahnya **diurutkan menurut estimasi jam jemput**, dengan nama, alamat, estimasi jam, dan status (belum / sudah dicatat / tidak ada sampah). Tombol WA ke warga.
+2. **Catat pengambilan** per rumah: berat organik, anorganik, B3, residu (kg, 2 desimal, boleh 0), foto bukti (kamera HP, wajib jika status "diambil"), catatan opsional. Pilihan "Tidak ada sampah" (tanpa foto).
+3. **Ubah catatan** milik sendiri pada hari yang sama.
+4. **Semua jadwal saya** — RT yang dipegang per hari dalam seminggu.
+5. **Dashboard** — total kg yang dikumpulkan per kategori dan jumlah rumah, dengan filter periode yang sama.
 
-**articles** — `excerpt`, `body` editor, `cover` file, `category` select: `organik` | `anorganik` | `b3` | `residu` | `umum`.
+### 3.5 Warga
 
-**methods** (contoh pengolahan sampah)
-- `summary` text ≤ 300
-- `cover` file
-- `category` select (sama dengan articles)
-- `inputs` json (array string: sampah yang bisa diolah)
-- `outputs` json (array string: hasil)
-- `benefits` json (array string: manfaat)
-- `difficulty` select: `mudah` | `sedang` | `sulit`
-- `duration` text (contoh "±3 bulan fermentasi")
-- `body` editor (penjelasan lengkap)
-- `guide` relation → guides (opsional)
-- `order` number (urutan tampil)
+1. **Dashboard** (halaman utama warga):
+   - jadwal angkut Gaslah untuk RT-nya (hari), **estimasi jam jemput rumahnya**, dan nama petugas;
+   - status hari ini jika hari ini jadwal angkut: belum dijemput / sudah dijemput (dengan berat);
+   - tombol **WhatsApp petugas** (`https://wa.me/<nomor>`) sesuai petugas RT-nya;
+   - total sampah terkumpul per kategori dengan filter **1 minggu, 1 bulan, 1 tahun**, dan grafik batang per periode;
+   - tautan ke materi pemilahan (menghubungkan Gaslah dengan edukasi).
+2. **Riwayat pengambilan** — tanggal, berat per kategori, petugas, foto bukti.
 
-**guides** — `summary`, `cover`, `category`, `materials` json (array string), `steps` json (array `{title, body, image?}`; `image` = nama file di `step_images`), `step_images` file (multiple).
+Definisi periode: 1 minggu = 7 hari terakhir termasuk hari ini, 1 bulan = 30 hari terakhir, 1 tahun = 365 hari terakhir. Tanggal dihitung dalam zona `Asia/Jakarta`.
 
-**quizzes** — `description`. **quiz_questions** — `quiz` relation, `order`, `question`, `options` json (2–5 string), `answer` number (index), `explanation`.
+## 4. Model data (Postgres)
 
-**challenges** — `description`, `duration_days` (1–30), `daily_tasks` json (array string), `badge_name`.
+Semua tabel di schema `public`, kolom `id uuid default gen_random_uuid()`, `created_at`, `updated_at timestamptz` (trigger mengisi `updated_at`). Kode kategori sampah dan tingkat kesulitan dijaga dengan `CHECK`. Label tampilannya ada di `frontend/src/lib/labels.json` (dipindah dari `backend/labels.json`). Script `scripts/check-labels.mjs` memastikan kodenya sama dengan migrasi.
 
-Label tampilan select (`category`, `difficulty`) disimpan di `backend/labels.json`. Frontend meng-import file itu; test Go memastikan kodenya sama dengan skema.
+### 4.1 Konten edukasi
 
-Batas file: gambar jpg/png/webp, maksimum 2 MB.
+Struktur sama dengan v5, dengan nama kolom yang sama, supaya halaman publik cukup diganti klien datanya.
 
-### Aturan akses (API rules PocketBase)
+- `articles` — `title`, `slug` unik, `excerpt`, `body` (HTML), `cover` (path di bucket `konten`), `category`, `published`.
+- `methods` — `title`, `slug`, `summary`, `cover`, `category`, `inputs`/`outputs`/`benefits` (`text[]`), `difficulty`, `duration`, `body`, `guide_id` → guides (nullable), `sort_order`, `published`.
+- `guides` — `title`, `slug`, `summary`, `cover`, `category`, `materials text[]`, `steps jsonb` (array `{title, body, image?}`; `image` = path di bucket `konten`), `published`.
+- `quizzes` — `title`, `slug`, `description`, `published`. `quiz_questions` — `quiz_id` → quizzes (cascade), `sort_order`, `question`, `options text[]` (2–5), `answer smallint`, `explanation`.
+- `challenges` — `title`, `slug`, `description`, `duration_days` (1–30), `daily_tasks text[]`, `badge_name`, `published`.
 
-| Koleksi | list/view | create/update/delete |
+Kategori (`category`): `organik` | `anorganik` | `b3` | `residu` | `umum`. Kesulitan: `mudah` | `sedang` | `sulit`.
+Slug dibuat trigger `set_slug()` dari judul jika kosong, dengan akhiran `-2`, `-3` jika bentrok.
+
+### 4.2 Akun
+
+**profiles** — satu baris per user Auth, dibuat trigger saat user Auth dibuat.
+
+| Kolom | Tipe | Catatan |
 |---|---|---|
-| articles, methods, guides, quizzes, challenges | publik jika `published = true`; admin melihat semua | admin |
-| quiz_questions | publik jika `quiz.published = true` | admin |
-| users | diri sendiri; admin melihat semua | admin |
+| `id` | uuid PK → `auth.users` (cascade) | |
+| `role` | text: `admin` \| `petugas` \| `warga` | default `warga` |
+| `status` | text: `menunggu` \| `aktif` \| `ditolak` \| `nonaktif` | default `menunggu` |
+| `name` | text | nama kepala keluarga / petugas |
+| `phone` | text | nomor WA, disimpan format `62…` |
+| `address` | text | jalan dan nomor rumah (warga) |
+| `rt_id` | uuid → rts (nullable) | RT rumah ini (warga). Diisi saat daftar, bisa diubah admin |
+| `pickup_order` | smallint | urutan jemput dalam RT (warga) |
+| `pickup_eta` | time (nullable) | estimasi jam jemput (warga), diatur admin |
 
-Admin = user koleksi `users` dengan `active = true`. Login ditolak jika `active = false` (auth rule), dan token lama ikut tidak berlaku karena setiap rule memeriksa `@request.auth.active`.
+Aturan keamanan pembuatan profil:
+- Pendaftaran sendiri (`signUp`) **selalu** menghasilkan `role = warga, status = menunggu`. `raw_user_meta_data` (bisa diisi siapa saja) hanya dipakai untuk `name`, `phone`, `address`, `rt_id`.
+- Peran dan status untuk user undangan diambil dari `raw_app_meta_data`, yang hanya bisa diisi service key (Edge Function `admin-users`). User undangan langsung `aktif`.
+- User hanya boleh mengubah `name`, `phone`, `address` miliknya (grant per kolom). Perubahan `role`, `status`, `rt_id`, `pickup_order`, `pickup_eta` hanya lewat fungsi RPC admin.
+- Status `ditolak` bisa diubah admin menjadi `aktif` (email yang sama, tanpa daftar ulang).
+
+### 4.3 Gaslah
+
+**rts** (RT yang dilayani, sekaligus jadwal angkutnya)
+
+| Kolom | Tipe | Catatan |
+|---|---|---|
+| `rt`, `rw` | text | contoh `03`, `05` |
+| `kelurahan`, `kecamatan` | text | |
+| `days` | smallint[] | hari angkut, 1 = Senin … 7 = Minggu; minimal 1 hari |
+| `start_time`, `end_time` | time | rentang jam angkut di RT ini |
+| `petugas_id` | uuid → profiles (role `petugas`, nullable) | petugas Gaslah RT ini |
+| `active` | bool | RT nonaktif tidak muncul di form daftar dan jadwal petugas |
+| `note` | text | contoh "titik kumpul di pos ronda" |
+
+`unique (rt, rw, kelurahan)`. Satu rumah ada di satu RT, dan satu RT punya satu petugas. Satu petugas bisa memegang beberapa RT.
+
+**pickups** (catatan pengambilan)
+
+| Kolom | Tipe | Catatan |
+|---|---|---|
+| `household_id` | uuid → profiles (warga) | |
+| `rt_id` | uuid → rts | RT saat dicatat (tetap benar walau rumah pindah RT) |
+| `petugas_id` | uuid → profiles | default `auth.uid()` |
+| `pickup_date` | date | default tanggal hari ini (`Asia/Jakarta`) |
+| `status` | text: `diambil` \| `tidak_ada` | |
+| `organik_kg`, `anorganik_kg`, `b3_kg`, `residu_kg` | numeric(6,2) ≥ 0 | default 0 |
+| `photo_path` | text | path di bucket `bukti-angkut`; wajib saat dibuat jika `status = diambil` |
+| `photo_deleted_at` | timestamptz | diisi saat foto dihapus karena retensi |
+| `note` | text | |
+
+`unique (household_id, pickup_date)`: satu catatan per rumah per hari.
+
+**settings** (satu baris)
+
+| Kolom | Default | Catatan |
+|---|---|---|
+| `photo_retention_days` | 365 | foto lebih tua dari ini dihapus |
+| `photo_warn_days` | 14 | peringatan mulai muncul sekian hari sebelum dihapus |
+| `last_warn_email_at` | null | agar email peringatan maksimal seminggu sekali |
+
+### 4.4 Fungsi RPC
+
+| Fungsi | Untuk | Isi |
+|---|---|---|
+| `public_rts()` | publik | daftar RT aktif (id, RT, RW, kelurahan) untuk form daftar. Tanpa data petugas |
+| `my_profile()` | semua | profil sendiri + peran + status |
+| `my_gaslah()` | warga | RT, hari angkut, rentang jam, **estimasi jam jemput rumah**, nama dan nomor WA petugas. `security definer`, jadi warga tidak perlu akses ke tabel profil petugas |
+| `pickup_stats(p_from, p_to, p_bucket)` | semua peran | total kg per kategori per minggu/bulan. `security invoker`: hasilnya otomatis dibatasi RLS (warga = rumahnya, petugas = catatannya, admin = semua) |
+| `today_route()` | petugas | RT yang dijadwalkan hari ini + rumahnya urut estimasi jam jemput + status catatan hari ini |
+| `admin_set_user(id, role, status, rt_id, pickup_order, pickup_eta)` | admin | verifikasi, tolak, aktifkan kembali, nonaktifkan, pindah RT, atur estimasi jam |
+| `admin_fill_eta(rt_id)` | admin | bagi rentang jam RT merata ke rumah aktif sesuai `pickup_order` |
+| `photos_expiring()` | admin | jumlah dan daftar foto yang akan dihapus dalam `photo_warn_days` hari |
+
+### 4.5 Aturan akses (RLS)
+
+Fungsi bantu `app_role()` (`security definer`) mengembalikan peran user yang sedang login **hanya jika `status = aktif`**, selain itu `null`. Semua policy memakai fungsi ini, jadi user yang dinonaktifkan langsung kehilangan akses walaupun tokennya masih berlaku.
+
+| Tabel | Baca | Tulis |
+|---|---|---|
+| konten edukasi | publik jika `published`; admin semua | admin |
+| `quiz_questions` | publik jika kuisnya `published`; admin | admin |
+| `profiles` | diri sendiri (status apa pun); petugas: warga **aktif** di RT yang dipegangnya; admin: semua | diri sendiri: `name`, `phone`, `address`; selebihnya lewat RPC admin |
+| `rts` | admin: semua; petugas: RT yang dipegangnya; warga: lewat `my_gaslah()`; publik: lewat `public_rts()` | admin |
+| `pickups` | admin: semua; petugas: catatan rumah di RT yang dipegangnya; warga: rumahnya | insert: petugas, untuk rumah aktif di RT-nya; update: petugas pemilik catatan pada hari yang sama, atau admin; delete: admin |
+| `settings` | admin | admin |
+
+Storage:
+- `konten` (publik baca): tulis hanya admin. Path `<tabel>/<id>/<nama-file>`.
+- `bukti-angkut` (privat): upload oleh petugas ke path `<household_id>/<tanggal>-<acak>.webp` untuk rumah di RT-nya. Baca: admin, petugas RT itu, dan warga pemilik rumah, lewat signed URL. Batas 300 KB, tipe `image/webp` atau `image/jpeg`.
 
 Catatan: jawaban kuis (`answer`) ikut terkirim ke browser. Ini diterima karena kuis tidak punya taruhan.
 
+### 4.6 Kompresi gambar
+
+Semua gambar dikompres di browser (`#lib/image.ts`, canvas → webp, tanpa library) sebelum diunggah. Batas ukuran di bucket menjadi pengaman kedua.
+
+| Jenis | Sisi terpanjang | Target ukuran | Batas bucket |
+|---|---|---|---|
+| Foto bukti angkut | 1024 px | ≤ 60 KB: kualitas mulai 0.6, turun 0.1 per percobaan sampai minimal 0.4; jika masih besar, sisi dikecilkan 20% | 300 KB |
+| Gambar konten edukasi (sampul, langkah panduan) | 1600 px | ≤ 250 KB dengan cara yang sama, kualitas mulai 0.8 | 2 MB |
+
+Data EXIF (termasuk lokasi GPS dari kamera HP) ikut terbuang karena gambar digambar ulang lewat canvas. Ini disengaja untuk privasi warga.
+
 ## 5. Halaman & rute
 
-Publik:
+Publik (sama dengan v5): `/`, `/materi[/slug]`, `/pengolahan[/slug]`, `/panduan[/slug]`, `/kuis[/slug]`, `/tantangan[/slug]`, `/tentang`.
+
+Akun:
 ```
-/                         Beranda
-/materi                   Daftar artikel
-/materi/[slug]            Detail artikel
-/pengolahan               Daftar contoh pengolahan sampah
-/pengolahan/[slug]        Detail contoh pengolahan
-/panduan                  Daftar panduan
-/panduan/[slug]           Detail panduan
-/kuis                     Daftar kuis
-/kuis/[slug]              Main kuis
-/tantangan                Daftar tantangan + progres saya
-/tantangan/[slug]         Detail & checklist harian
-/tentang                  Tentang
+/masuk                    Masuk (menggantikan /login)
+/daftar                   Daftar warga
+/lupa-password
+/akun/password            Atur password (tautan undangan/reset)
+/akun                     Profil
+/akun/menunggu            Akun menunggu verifikasi / ditolak / nonaktif
 ```
 
-Dashboard:
+Warga:
 ```
-/login
-/dashboard                       Ringkasan
-/dashboard/materi[/id]
-/dashboard/pengolahan[/id]
-/dashboard/panduan[/id]
-/dashboard/kuis[/id]             (+ editor soal)
-/dashboard/tantangan[/id]
-/dashboard/admin                 Akun admin
+/warga                    Dashboard: jadwal RT, estimasi jam jemput, WA petugas, total per periode, grafik
+/warga/riwayat            Riwayat pengambilan + foto
 ```
 
-SvelteKit memakai `adapter-static` dengan `fallback: 'index.html'` (SPA). Data diambil lewat JS SDK `pocketbase`. nginx (container `web`) melayani file statis dan mem-proxy `/api/*` ke container `backend`.
+Petugas:
+```
+/petugas                  Jadwal hari ini
+/petugas/catat/[rumah]    Form catat pengambilan
+/petugas/jadwal           Semua jadwal saya
+/petugas/ringkasan        Dashboard petugas
+```
 
-Keterbatasan SEO: halaman dirender di klien, jadi meta OG per halaman tidak terbaca crawler. Jika butuh preview link di WhatsApp, tambahkan route Go yang menyisipkan `<meta>` ke `index.html`.
+Admin (menggantikan `/dashboard`):
+```
+/admin                    Dashboard ringkasan
+/admin/rt[/id]            RT + jadwal + rumah (urutan & estimasi jam jemput)
+/admin/petugas            Petugas
+/admin/warga              Warga + verifikasi + undang
+/admin/pengambilan        Data pengambilan
+/admin/foto               Foto yang akan dihapus (retensi) + pengaturan masa simpan
+/admin/materi[/id]  /admin/pengolahan[/id]  /admin/panduan[/id]  /admin/kuis[/id]  /admin/tantangan[/id]
+/admin/akun               Akun admin
+```
 
-## 6. (dihapus di v5)
+Guard di `+layout.ts` tiap grup: belum masuk → `/masuk`; status bukan `aktif` → `/akun/menunggu`; peran salah → halaman utama perannya. Guard di frontend hanya untuk kenyamanan. Keamanan sebenarnya ada di RLS.
 
-Import CSV Google Form tidak dipakai lagi karena direktori inovasi dihapus.
+SvelteKit memakai `adapter-static` dengan `fallback: 'index.html'`. `vercel.json` mengarahkan semua rute yang bukan file ke `index.html`.
+
+## 6. Edge Function
+
+Service key hanya ada di environment Edge Function, tidak pernah di frontend.
+
+**`admin-users`** — memeriksa JWT pemanggil, lalu memastikan `app_role() = 'admin'` dengan query sebagai user tersebut. Aksi:
+- `invite` — `auth.admin.inviteUserByEmail(email, { data, redirectTo })` dengan `app_metadata.role` (`warga` / `petugas` / `admin`), `name`, `phone`, `address`, `rt_id`. Profil langsung `aktif`.
+- `resend` — kirim ulang undangan.
+
+Verifikasi, penolakan, pengaktifan kembali, dan penonaktifan tidak memakai Edge Function, cukup RPC `admin_set_user`.
+
+**`cleanup-photos`** — dipanggil `pg_cron` setiap hari pukul 02.00 WIB lewat `pg_net`, dengan secret di header (bukan JWT user).
+1. Hapus file di `bukti-angkut` untuk pengambilan yang `pickup_date` lebih tua dari `photo_retention_days`, lewat Storage API (berkas di storage tidak boleh dihapus dengan `DELETE` SQL langsung). Lalu isi `photo_deleted_at` dan kosongkan `photo_path`. Maksimal 500 file per jalan.
+2. Jika ada foto yang akan dihapus dalam `photo_warn_days` hari dan email terakhir sudah lebih dari 7 hari, kirim email ringkasan ke semua admin aktif lewat SMTP yang sama dengan Auth.
 
 ## 7. Struktur proyek
 
 ```
 edu-sampah/
-├── docs/                       # prompt.md, SPEC.md, PLAN.md, logo sumber
-├── backend/                    # Go module `edusampah`
-│   ├── main.go                 # PocketBase app, hook, route health
-│   ├── hooks.go                # slug otomatis
-│   ├── hooks_test.go
-│   ├── labels.json             # label select; dipakai frontend, dicek test Go
-│   ├── migrations/             # definisi koleksi + seed
-│   │   └── data/seed/          # articles, methods, guides, quizzes, challenges (.json)
-│   └── Dockerfile              # build arm64 di laptop → distroless static
-├── frontend/                   # SvelteKit 3 adapter-static
-│   ├── src/lib/                # pb.ts, progress.ts, labels.ts, url.ts, components/
-│   ├── src/routes/...          # sesuai bagian 5
-│   ├── static/logo/            # ubk.jpg, lldikti4.webp
-│   ├── nginx/default.conf      # SPA fallback + proxy /api → backend
-│   └── Dockerfile              # build statis → nginx-unprivileged (context root repo)
-├── deploy/docker-compose.yml   # backend + web (dipakai di Pi)
-└── Makefile                    # dev, test, build, ship, deploy
+├── docs/                         # prompt.md, SPEC.md, PLAN.md, logo sumber
+├── supabase/
+│   ├── config.jsonc              # supabase init; auth: signup on, email confirm on, site_url
+│   ├── migrations/               # <timestamp>_*.sql: skema, RLS, storage, fungsi, seed konten
+│   ├── seed.sql                  # data demo lokal: admin/petugas/warga contoh, jadwal, pengambilan
+│   ├── functions/admin-users/    # Edge Function: undang user
+│   ├── functions/cleanup-photos/ # Edge Function: hapus foto lewat retensi + email peringatan
+│   └── tests/                    # pgTAP: *.test.sql
+├── frontend/
+│   ├── src/lib/supabase.ts       # klien + helper URL gambar
+│   ├── src/lib/auth.ts           # sesi, profil, guard per peran
+│   ├── src/lib/labels.json       # label kategori & kesulitan
+│   ├── src/lib/image.ts          # resize → webp di browser
+│   ├── src/routes/...            # sesuai §5
+│   ├── static/logo/
+│   └── vercel.json               # SPA fallback, header keamanan, cache aset
+├── scripts/check-labels.mjs
+└── Makefile                      # dev, test, db-reset, db-push, deploy-fn
 ```
+
+`backend/`, `deploy/`, `frontend/Dockerfile`, dan `frontend/nginx/` dihapus setelah migrasi selesai. Kode lama tetap ada di branch `backend`.
 
 ## 8. Perintah
 
 ```bash
-# dev (laptop)
-make dev            # backend: cd backend && go run . serve --http=127.0.0.1:8095 --dir=./pb_data
-                    # frontend: cd frontend && npm run dev   (Vite proxy /api -> :8095)
+# lokal (butuh Docker)
+npx supabase start               # Postgres, Auth, Storage, Studio lokal (Studio di :54323)
+npx supabase db reset            # jalankan ulang migrasi + seed.sql
+npx supabase functions serve     # Edge Function lokal
+cd frontend && npm run dev       # PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY dari .env.local
 # test
-make test           # cd backend && go test ./...  ;  cd frontend && npm run check
-# build image arm64 di laptop
-make build TAG=$(git rev-parse --short HEAD)
-# kirim image ke Pi (tanpa registry)
-make ship TAG=...   # docker save ... | gzip | ssh myrpi@192.168.1.222 'gunzip | docker load'
-# deploy
-make deploy TAG=... # scp compose, lalu docker compose up -d di Pi
+npx supabase test db             # pgTAP (RLS per peran)
+cd frontend && npm run check     # svelte-check
+node scripts/check-labels.mjs
+# produksi
+npx supabase link --project-ref <ref>
+npx supabase db push             # terapkan migrasi ke project cloud
+npx supabase functions deploy admin-users
+# frontend: push ke GitHub → Vercel build otomatis (root: frontend/)
 ```
 
-Pi hanya menjalankan `docker load` dan `docker compose up`. Tidak ada build, `npm`, atau `go` di Pi.
+## 9. Deploy
 
-## 9. Deploy — Raspberry Pi (docker compose)
+Domain belum ditentukan. Selama itu, frontend memakai domain bawaan Vercel (`<project>.vercel.app`), yang sudah HTTPS.
 
-Hasil pengecekan target (2026-12-04):
-- Raspberry Pi 4 Model B, `aarch64`, Debian 13 (trixie), RAM 3.8 GB (~2.6 GB tersedia)
-- Kartu SD: sisa 7.4 GB. **SSD `/mnt/ssd`: sisa 226 GB**, jadi data EduSampah disimpan di SSD.
-- Docker compose per service ada di `~/docker/<nama>/` (pola dari `photo-annotated` dan `baseline-cipadung`).
-- `cloudflared` berjalan di host sebagai service, dengan tunnel yang dikelola dari dashboard Cloudflare.
-- Port host yang sudah dipakai: 3000, 3030, 3333, 5432, 7860, 8080, 8081, 8090, 8091. **EduSampah memakai 8092 (web) dan 8093 (backend, hanya localhost).**
-- Domain `zipzip.my.id` sudah memakai nameserver Cloudflare.
-- Ada `shared-postgres`, tetapi tidak dipakai, karena PocketBase memakai SQLite (keputusan 2026-12-04).
+**Supabase (cloud):**
+1. Buat project (region Singapore, `ap-southeast-1`), lalu `supabase link` dan `db push`.
+2. Auth: email confirm **aktif**, `site_url` = URL Vercel, redirect URL `/akun/password` dan `/masuk`. Template email dalam bahasa Indonesia.
+3. SMTP: Gmail SMTP (`smtp.gmail.com:465`) dengan akun Gmail khusus EduSampah + App Password. Ganti ke Resend/Brevo dengan domain sendiri setelah domain ada.
+4. Edge Function: `functions deploy admin-users cleanup-photos`; secret `CRON_SECRET` dan kredensial SMTP lewat `supabase secrets set`. Aktifkan `pg_cron` dan `pg_net`.
+5. Admin pertama: buat user di dashboard Supabase, lalu jalankan `update profiles set role='admin', status='aktif' where id=...` di SQL editor.
+6. Backup: free tier tidak punya backup yang bisa diunduh. Admin mengekspor data secara berkala (`supabase db dump --data-only`), misalnya sebulan sekali.
 
-`deploy/docker-compose.yml` (garis besar):
-```yaml
-name: edusampah
-services:
-  backend:
-    image: edusampah-backend:${EDUSAMPAH_TAG:-latest}
-    command: ["serve", "--http=0.0.0.0:8090", "--dir=/pb_data"]
-    restart: unless-stopped
-    read_only: true
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    environment: { TZ: Asia/Jakarta }
-    volumes:
-      - /mnt/ssd/edusampah/pb_data:/pb_data     # SQLite + upload + backup; pemilik UID 65532
-    ports:
-      - "127.0.0.1:8093:8090"                    # hanya untuk superuser /_/ lewat SSH tunnel
-    deploy: { resources: { limits: { memory: 256m } } }
+**Vercel:**
+1. Import repo, root directory `frontend`, build `npm run build`, output `build`.
+2. Environment: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` (publishable key; aman di browser karena akses dijaga RLS).
+3. Rollback: "Promote to production" pada deployment lama di dashboard Vercel. Migrasi database tidak ikut ter-rollback, jadi migrasi harus bersifat menambah (tidak menghapus kolom yang masih dipakai versi lama).
 
-  web:
-    image: edusampah-web:${EDUSAMPAH_TAG:-latest}
-    restart: unless-stopped
-    depends_on: [backend]
-    read_only: true
-    tmpfs: [/tmp]
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    ports:
-      - "127.0.0.1:8092:8080"                    # target Cloudflare Tunnel
-    deploy: { resources: { limits: { memory: 64m } } }
-```
+**Saat domain sudah dipilih:** tambahkan domain di Vercel, buat record DNS sesuai petunjuk Vercel (jika DNS di Cloudflare: mode **DNS only**), lalu ganti `site_url` dan redirect URL di Supabase Auth.
 
-`frontend/nginx/default.conf`:
-- `location /api/` → `proxy_pass http://backend:8090` (termasuk `/api/files/...` untuk foto). `client_max_body_size 12m`.
-- `location /_/` → `return 404`. Admin UI PocketBase tidak dibuka ke publik.
-- `location /` → `try_files $uri $uri/ /index.html`. Aset `/_app/immutable/` di-cache 1 tahun.
-- Header keamanan: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`.
-
-Langkah pertama kali di Pi:
-1. `sudo mkdir -p /mnt/ssd/edusampah/pb_data && sudo chown 65532:65532 /mnt/ssd/edusampah/pb_data`
-2. `mkdir -p ~/docker/edusampah`, lalu `make ship deploy` dari laptop.
-3. Buat superuser: `docker compose exec backend /edusampah superuser create <email> <password>`. Buka `/_/` lewat `ssh -L 8093:127.0.0.1:8093 myrpi@192.168.1.222`, lalu buat user `role=admin` pertama.
-4. Cloudflare Zero Trust → Networks → Tunnels → (tunnel Pi) → Public Hostname: `edusampah.zipzip.my.id` → `HTTP` → `localhost:8092`.
-5. Backup: aktifkan backup terjadwal bawaan PocketBase (harian, simpan 7, tersimpan di `pb_data/backups` di SSD). SSD lebih awet dari kartu SD, tetapi tetap salin backup ke luar Pi secara berkala.
-
-Rollback: `EDUSAMPAH_TAG=<tag lama> docker compose up -d`. Image lama tetap ada di Pi sampai di-prune.
+Raspberry Pi: rilis v5 di `edusampah.zipzip.my.id` tetap jalan sampai versi Vercel siap. Setelah itu stack `~/docker/edusampah/` boleh dihentikan (atas persetujuan user).
 
 ## 10. Desain visual
 
-Warna utama: hijau muda. Palet disimpan sebagai CSS variables di `frontend/src/app.css`:
+Palet dan aturan logo sama dengan v5:
 
 | Token | Hex | Pemakaian |
 |---|---|---|
@@ -249,80 +377,74 @@ Warna utama: hijau muda. Palet disimpan sebagai CSS variables di `frontend/src/a
 | `--hijau-100` | `#DCEDC8` | latar badge, hover |
 | `--hijau-300` | `#AED581` | garis, ilustrasi |
 | `--hijau-500` | `#8BC34A` | warna brand: tombol utama, header |
-| `--hijau-800` | `#33691E` | link dan teks aksen di latar putih (kontras 6.6:1) |
-| `--hijau-900` | `#1B3D0F` | teks di atas `--hijau-500` (kontras 5.8:1) |
+| `--hijau-800` | `#33691E` | link dan teks aksen di latar putih |
+| `--hijau-900` | `#1B3D0F` | teks di atas `--hijau-500` |
 | `--teks` | `#1F2937` | teks isi |
 | `--latar` | `#FFFFFF` | latar halaman |
 | `--peringatan` / `--bahaya` | `#F9A825` / `#C62828` | peringatan, sampah B3 |
 
-Aturan kontras: teks di atas `--hijau-500` wajib `--hijau-900`, bukan putih (putih di atas `#8BC34A` hanya 2.2:1 dan gagal WCAG AA).
-
-Logo:
-- Header kiri: wordmark "EduSampah" (teks + ikon daun SVG inline).
-- Header kanan (desktop) dan footer (semua layar): logo **Universitas Bhakti Kencana** dan **LLDIKTI Wilayah IV** dengan teks "Didukung oleh". Tinggi logo 40 px, dengan `alt` berisi nama lengkap institusi.
-- File sumber dari user ada di `docs/`. Saat implementasi, salin ke:
-  - `docs/WhatsApp Image 2026-11-28 at 20.24.53.jpeg` → `frontend/static/logo/ubk.jpg` (765×600, latar putih tidak transparan)
-  - `docs/01hpnpzz3q7e6axcda32fpr7x2.webp` → `frontend/static/logo/lldikti4.webp` (640×289, transparan)
-- Karena logo UBK berlatar putih, area logo (header dan footer) wajib berlatar putih. Footer memakai latar putih dengan garis atas `--hijau-500`, bukan latar hijau penuh.
-- Kecilkan file saat disalin (lebar maksimum 320 px) agar halaman tetap ringan.
-
-Tata letak: mobile-first (mayoritas warga membuka dari HP), lebar konten maksimum 1100 px. Kartu konten memakai grid `repeat(auto-fill, minmax(280px, 1fr))`. Warna kategori sampah: organik hijau, anorganik biru `#1E88E5`, B3 merah `--bahaya`, residu abu `#757575`. Warna ini sama dengan tempat sampah terpilah agar mudah dikenali.
+- Teks di atas `--hijau-500` wajib `--hijau-900`, bukan putih.
+- Area logo (header dan footer) berlatar putih karena logo UBK tidak transparan.
+- Warna kategori sampah, juga dipakai di grafik Gaslah: organik hijau, anorganik biru `#1E88E5`, B3 merah `--bahaya`, residu abu `#757575`. Grafik selalu disertai angka kg dan legenda teks, tidak mengandalkan warna saja.
+- Halaman petugas dirancang untuk HP satu tangan: tombol besar (tinggi minimal 48 px), input angka `inputmode="decimal"`, tombol kamera `<input type="file" accept="image/*" capture="environment">`.
 
 ## 11. Konten contoh (seed)
 
-Konten awal ditulis pengembang (Claude) di `backend/migrations/data/seed/*.json`, dimuat sekali saat database dibuat, berstatus `published = true`. **Admin wajib meninjau isinya sebelum rilis publik**, terutama takaran, waktu fermentasi, dan klaim keamanan.
-
-- Artikel (5): 4 jenis sampah; memilah dari rumah; bahaya membakar sampah; sampah B3 rumah tangga; bank sampah dan TPS3R.
-- Contoh pengolahan (8): Eco-Enzyme, Kompos Takakura, Budidaya Maggot BSF, Lubang Resapan Biopori, Pupuk Organik Cair, Bank Sampah, Ecobrick, Kerajinan Daur Ulang.
-- Panduan (4): memilah 3 wadah, kompos Takakura, maggot BSF, eco-enzyme.
-- Kuis (4): Pilah atau Buang?; Serba-serbi Kompos; Waspada Sampah B3; Mengenal Eco-Enzyme.
-- Tantangan (3): 7 hari pilah sampah dapur; 14 hari tanpa kantong plastik; 30 hari kompos rumah.
+- Konten edukasi v5 (5 artikel, 8 contoh pengolahan, 4 panduan, 4 kuis, 3 tantangan) dipindah ke migrasi SQL yang hanya mengisi jika tabel kosong. Sumbernya file JSON yang sama (`backend/migrations/data/seed/*.json`), dikonversi sekali. **Admin wajib meninjau isinya sebelum rilis publik**, terutama takaran, waktu fermentasi, dan klaim keamanan.
+- `supabase/seed.sql` hanya untuk lokal: 1 admin, 2 petugas, 3 RT, 8 warga (1 menunggu, 1 ditolak), estimasi jam jemput, dan riwayat pengambilan 2 bulan untuk mengisi grafik. Tidak pernah di-push ke produksi.
 
 ## 12. Code style
 
-- Go: `gofmt`, error dibungkus dengan `fmt.Errorf("...: %w", err)`, tanpa layer repository/service tambahan di atas PocketBase.
-- Svelte: TypeScript, satu komponen per file, dan state lokal dulu. Tambahkan store hanya jika state dipakai lintas halaman.
-- Semua teks UI berbahasa Indonesia, ditulis langsung di komponen (tanpa i18n; hanya satu bahasa).
-
-Contoh helper progres:
-```ts
-// frontend/src/lib/progress.ts
-const KEY = 'edusampah:progress';
-type Progress = { quiz: Record<string, number>; challenge: Record<string, { start: string; done: number[] }> };
-
-export function load(): Progress {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '') as Progress; }
-  catch { return { quiz: {}, challenge: {} }; }
-}
-export function save(p: Progress) { localStorage.setItem(KEY, JSON.stringify(p)); }
-```
+- SQL: nama tabel dan kolom `snake_case` bahasa Inggris (konsisten dengan v5), nilai enum bahasa Indonesia (`menunggu`, `diambil`). Satu migrasi per perubahan. Migrasi yang sudah di-push ke produksi tidak diubah lagi.
+- Setiap tabel baru langsung `enable row level security` di migrasi yang sama.
+- Svelte: TypeScript, state lokal dulu, teks Indonesia langsung di komponen.
+- Edge Function: TypeScript (Deno). Dependency: `@supabase/supabase-js` dan satu library SMTP untuk email peringatan retensi (disetujui user 2026-12-18).
 
 ## 13. Strategi testing
 
-- `hooks_test.go` (`tests.NewTestApp`): publik tidak melihat konten belum terbit; publik tidak bisa menulis atau mendaftar; user nonaktif ditolak login dan token lamanya tidak bisa menulis; admin bisa membuat konten dan slug terisi otomatis; slug unik; jumlah seed; `labels.json` sama dengan skema.
-- Frontend: `svelte-check`. Alur kuis dan tantangan diuji di browser (Playwright ad hoc) sebelum rilis.
+- **pgTAP** (`supabase/tests/`), dijalankan sebagai tiap peran (`set local role authenticated` + `request.jwt.claims`):
+  - anon hanya melihat konten `published`, tidak bisa menulis apa pun;
+  - pendaftar baru `menunggu` dan tidak bisa membaca RT atau pengambilan; mengisi `role` lewat metadata tidak berpengaruh;
+  - warga hanya melihat pengambilan rumahnya, tidak bisa mengubah `role` / `status` / `rt_id` / `pickup_eta`;
+  - petugas hanya bisa mencatat rumah aktif di RT-nya, tidak melihat pendaftar yang belum diverifikasi, tidak bisa mengubah catatan hari sebelumnya;
+  - `admin_fill_eta` membagi jam dengan benar; `photos_expiring` menghitung batas retensi dengan benar;
+  - user nonaktif kehilangan semua akses dengan token yang masih berlaku;
+  - `pickup_stats` menjumlahkan dengan benar dan mengikuti RLS;
+  - slug otomatis dan unik; jumlah seed konten.
+- Frontend: `svelte-check`; alur daftar → verifikasi → catat → lihat di dashboard warga diuji di browser (Playwright ad hoc) sebelum rilis.
 
-## 14. Batasan
+## 14. Keputusan user (2026-12-18)
+
+| # | Topik | Keputusan |
+|---|---|---|
+| 1 | Arti "Gaslah" | Petugas angkut sampah yang sudah dipilah warga |
+| 2 | Pembagian jadwal | Per RT. Setiap rumah mendapat estimasi jam jemput |
+| 3 | Foto bukti | Disimpan di object storage (Supabase Storage) dengan masa simpan. Admin diberi peringatan sebelum foto dihapus. Default 365 hari, peringatan 14 hari sebelumnya; bisa diubah admin |
+| 4 | Domain | Belum ditentukan. Sementara memakai domain bawaan Vercel |
+| 5 | Pendaftar ditolak | Bisa diaktifkan kembali oleh admin dengan email yang sama |
+
+## 15. Batasan
 
 Selalu:
-- Hanya tampilkan konten `published` ke publik.
+- Aktifkan RLS di setiap tabel. Publik hanya melihat konten `published`.
 - Batasi tipe dan ukuran file upload.
+- Tampilkan alamat dan nomor WA warga hanya ke admin dan petugas RT-nya.
 
 Tanya dulu:
-- Menambah dependency baru di luar PocketBase, SvelteKit, dan `pocketbase` JS SDK.
-- Mengubah skema koleksi setelah data produksi masuk.
-- Membuka port di router.
+- Menambah dependency di luar SvelteKit, `@supabase/supabase-js`, dan Supabase CLI.
+- Mengubah skema setelah data produksi masuk (migrasi baru, bukan mengubah yang lama).
+- Menghentikan stack EduSampah di Pi.
 
 Jangan:
-- Commit `pb_data/` atau `.env`.
-- Mengubah atau me-restart service lain di Pi. Deploy hanya menyentuh `~/docker/edusampah/` dan `/mnt/ssd/edusampah/`.
-- Build image atau menjalankan `npm`/`go` di Pi.
-- Menyimpan data pribadi pengunjung.
+- Menaruh service key Supabase di frontend atau di repo.
+- Commit `.env`, `.env.local`, atau `supabase/.temp/`.
+- Menyentuh service lain di Pi.
 
-## 15. Di luar MVP
+## 16. Di luar cakupan v6
 
-- Akun pengunjung, poin, leaderboard
-- Upload bukti foto tantangan
+- Pembayaran atau iuran
+- Peta dan rute GPS petugas
+- Notifikasi push / WhatsApp otomatis (tombol WA hanya membuka chat)
+- Poin dan leaderboard
 - Meta OG server-side per halaman
 - Multi-bahasa
-- Direktori/peta inovasi KKN (dihapus di v5)

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-EduSampah is an education-only website about household waste management, in Indonesian. `docs/SPEC.md` (v5) is the source of truth, and `docs/PLAN.md` is the task list (`BE-x` / `FE-x` / `OPS-x`, checkpoints C2–C4). Read the relevant SPEC section before building a task, and tick its checkbox in PLAN.md when done. All docs and UI text are in Indonesian.
+EduSampah is an education-only website about household waste management, in Indonesian. `docs/SPEC.md` (v6) is the source of truth, and `docs/PLAN.md` is the task list (`BE-x` / `FE-x` / `OPS-x`, checkpoints C5–C8). Read the relevant SPEC section before building a task, and tick its checkbox in PLAN.md when done. All docs and UI text are in Indonesian.
 
 v5 (2026-12-04, user decision): the innovation directory, map, Google Form CSV import, operator accounts and PTS/kecamatan data were removed. They were replaced by "Contoh Pengolahan Sampah" (collection `methods`), with eco-enzyme as the highlight. The old code is in git history (commits `0941792`, `01b5df6`). Do not bring innovation features back unless the user asks.
 
@@ -13,8 +13,8 @@ v5 (2026-12-04, user decision): the innovation directory, map, Google Form CSV i
 Rule: after finishing or pausing any task, update this section before ending the turn. Overwrite "Last" and "Next"; do not append history (git log has that). When the user asks "terakhir kerjain sampai mana", answer from this section first, then check `git log -5` and `git status` to confirm.
 
 - **Last (2026-12-04):** Deployed to the Pi, release `e5cf70e` (`~/docker/edusampah/.env` holds the tag). End-to-end trace passed locally and read-only on the Pi; rollback tested. `3_settings.go` sets daily backup, `CF-Connecting-IP` trusted proxy and rate limits.
-- **In progress:** none.
-- **Next:** user creates the superuser (`docker compose exec backend /edusampah superuser upsert EMAIL PASS`) and first admin via SSH tunnel `/_/`, adds the Cloudflare Public Hostname, then HTTPS check from a phone. Seed content still needs admin review. Pi has `cgroup_disable=memory`, so compose memory limits are not enforced.
+- **In progress (2026-12-18):** v6 on branch `supabase` (from `backend` @ `aa3dfc4`): backend PocketBase/Go → Supabase, frontend hosting → Vercel, new feature **Gaslah** (waste pickup; roles admin / petugas / warga). User approved the switch and `@supabase/supabase-js`. `docs/SPEC.md` and `docs/PLAN.md` rewritten to v6 (draft, uncommitted). The Architecture section below still describes v5 until OPS-8.
+- **Next:** SB-1 done (local stack: `npx supabase start`, Studio :54323, Mailpit :54324). Start SB-2 (education content schema + RLS). Docs v6 + `docs/SETUP-AKUN.md` (account setup for Gmail SMTP, GitHub, Supabase, Vercel) not committed yet.
 - **Dev tip:** `vite preview` dies when `npm run build` replaces `build/`. Stop the preview, build, then start it again.
 
 ## SvelteKit 3 notes

@@ -1,96 +1,140 @@
 # PLAN — EduSampah
 
-Acuan: `docs/SPEC.md` v5. Diperbarui: 2026-12-04.
-Notasi: `BE-x` = backend, `FE-x` = frontend, `OPS-x` = deploy. "Selesai jika" adalah kriteria penerimaan.
+Acuan: `docs/SPEC.md` v6. Diperbarui: 2026-12-18. Branch: `supabase`.
+Notasi: `SB-x` = Supabase (database, auth, storage, function), `FE-x` = frontend, `OPS-x` = deploy. "Selesai jika" adalah kriteria penerimaan.
 
-Perubahan v5: semua tugas direktori inovasi, peta, import CSV, akun operator, dan data PTS/kecamatan dihapus (kode lama ada di riwayat git, commit `0941792` dan `01b5df6`). Diganti bagian edukasi "Contoh Pengolahan Sampah" (koleksi `methods`) dengan eco-enzyme sebagai sorotan.
+Tugas v5 (BE-1…BE-4, FE-1…FE-12, OPS-1…OPS-4) sudah selesai di branch `backend` dan rilis `e5cf70e` di Pi. Daftarnya ada di riwayat git file ini.
 
 ## Urutan kerja
 
 ```
-Fase 0  Kerangka        BE-1, FE-1                        ✔
-Fase 1  Data & aturan   BE-2, BE-3, FE-2                  ✔
-Fase 2  Publik          FE-3 … FE-8                       ✔ (C2)
-Fase 3  Dashboard       FE-9 … FE-11                      ✔ (C3)
-Fase 4  Deploy          BE-4, FE-12, OPS-1 … OPS-4
+Fase 5  Fondasi Supabase   SB-1, SB-2, SB-3, FE-13            (C5)
+Fase 6  Akun & peran       SB-4, SB-5, FE-14                  (C6)
+Fase 7  Gaslah             SB-6, SB-7, FE-15, FE-16, FE-17    (C7)
+Fase 8  Admin & retensi    SB-8, FE-18, FE-19
+Fase 9  Rilis              OPS-5 … OPS-8                      (C8)
 ```
 
 Checkpoint:
-- **C2** setelah Fase 2: semua halaman publik jalan di laptop dengan data seed.
-- **C3** setelah Fase 3: admin bisa login dan mengelola semua konten.
-- **C4** setelah Fase 4: live di `edusampah.zipzip.my.id`.
+- **C5**: semua halaman edukasi publik jalan di laptop dengan Supabase lokal dan data seed. Tidak ada lagi import `pocketbase` di halaman publik.
+- **C6**: daftar → konfirmasi email → menunggu → disetujui admin → masuk sesuai peran.
+- **C7**: petugas mencatat pengambilan + foto di HP, lalu warga melihatnya di dashboard.
+- **C8**: live di domain bawaan Vercel + Supabase cloud. Domain sendiri dan penghentian Pi menyusul atas keputusan user.
 
 ---
 
-## Backend (`backend/`)
+## Supabase (`supabase/`)
 
-### BE-1 · Kerangka PocketBase ✔
-- [x] Modul `edusampah`, PocketBase v0.40, `migratecmd` (Automigrate hanya saat `go run`), `GET /api/edusampah/health`, `.gitignore`
+### SB-1 · Kerangka ✔
+- [x] `npx supabase init` (CLI 3.7.0, config `supabase/config.jsonc`); `supabase` CLI sebagai devDependency di root (`package.json` root minimal)
+- [x] `config.jsonc`: signup aktif, email confirm aktif, password ≥ 8 huruf+angka, `site_url` `localhost:5173`, redirect `/**`, analytics lokal mati
+- [x] `.gitignore`: `supabase/.temp/`, `.env*`
+- Selesai jika: `npx supabase start` jalan dan Studio terbuka di `:54323`.
 
-### BE-2 · Koleksi & seed ✔
-- [x] Koleksi `users` (+`active`), `articles`, `methods`, `guides`, `quizzes`, `quiz_questions`, `challenges`; index `slug` unik; batas file gambar 2 MB
-- [x] `labels.json` (`category`, `difficulty`)
-- [x] Seed: 5 artikel, 8 contoh pengolahan (termasuk eco-enzyme), 4 panduan, 4 kuis (termasuk "Mengenal Eco-Enzyme"), 3 tantangan; hanya jika koleksi kosong
+### SB-2 · Skema konten edukasi + RLS
+- [ ] Tabel `articles`, `methods`, `guides`, `quizzes`, `quiz_questions`, `challenges` (SPEC §4.1), `CHECK` kategori/kesulitan, trigger `updated_at`
+- [ ] Trigger `set_slug()` (unik, `-2`, `-3`)
+- [ ] Fungsi `app_role()`; RLS: publik baca `published`, admin tulis
+- [ ] Bucket `konten` (publik, 2 MB, jpg/png/webp), policy tulis admin
+- [ ] `labels.json` pindah ke `frontend/src/lib/`; `scripts/check-labels.mjs`
+- Selesai jika: test pgTAP konten lulus (anon hanya `published`, anon tidak bisa menulis, slug).
 
-### BE-3 · Aturan akses & hook ✔
-- [x] Publik hanya melihat `published = true`; tulis hanya admin aktif; tidak ada pendaftaran publik
-- [x] Auth rule `active = true`; setiap rule memeriksa `@request.auth.active`
-- [x] Hook slug otomatis (unik, `-2`, `-3`)
-- [x] `hooks_test.go` lulus
+### SB-3 · Seed konten
+- [ ] Konversi `backend/migrations/data/seed/*.json` → migrasi SQL yang mengisi hanya jika tabel kosong (`methods.guide_slug` → `guide_id`)
+- Selesai jika: jumlah seed 5/8/4/4/3 dan relasi panduan pada metode terisi.
 
-### BE-4 · Dockerfile backend ✔
-- [x] Multi-stage, cross-compile arm64 → `distroless/static:nonroot`; image 26 MB
+### SB-4 · Profil & peran
+- [ ] Tabel `profiles` (SPEC §4.2), trigger `on auth.users insert` (metadata user hanya untuk nama/WA/alamat; peran dari `app_metadata`)
+- [ ] Grant update per kolom (`name`, `phone`, `address`); RLS profil
+- [ ] RPC `my_profile()`, `admin_set_user()`
+- Selesai jika: pgTAP: signup dengan `role=admin` di metadata tetap `warga/menunggu`; warga tidak bisa mengubah `role`; user nonaktif kehilangan akses.
+
+### SB-5 · Edge Function `admin-users`
+- [ ] Aksi `invite` dan `resend`; cek pemanggil adalah admin aktif; `app_metadata.role`
+- Selesai jika: undangan lokal terkirim ke Inbucket/Mailpit (`:54324`), dan user undangan langsung `aktif` dengan peran yang benar; non-admin ditolak 403.
+
+### SB-6 · Skema Gaslah + RLS
+- [ ] Tabel `rts` (RT + jadwal), `pickups`, `settings` (SPEC §4.3); kolom `rt_id`, `pickup_order`, `pickup_eta` di `profiles`
+- [ ] `unique (rt, rw, kelurahan)`, `unique (household_id, pickup_date)`, foto wajib saat insert jika `diambil`
+- [ ] RLS sesuai SPEC §4.5 (petugas hanya warga aktif di RT-nya; ubah hanya hari yang sama)
+- [ ] Bucket `bukti-angkut` (privat, 1 MB, webp/jpeg) + policy path `<household_id>/...`
+- Selesai jika: pgTAP Gaslah lulus untuk keempat peran (anon, warga, petugas, admin).
+
+### SB-7 · RPC Gaslah + data demo
+- [ ] `public_rts()`, `my_gaslah()`, `today_route()`, `pickup_stats(p_from, p_to, p_bucket)` (zona `Asia/Jakarta`)
+- [ ] `admin_set_user()` diperluas (RT, urutan, estimasi jam, aktifkan kembali yang ditolak), `admin_fill_eta(rt_id)`
+- [ ] `seed.sql` lokal: 1 admin, 2 petugas, 3 RT, 8 warga (1 menunggu, 1 ditolak), estimasi jam jemput, pengambilan 2 bulan
+- Selesai jika: `pickup_stats` cocok dengan penjumlahan manual di test; warga hanya mendapat angka rumahnya.
+
+### SB-8 · Retensi foto
+- [ ] `photos_expiring()`; Edge Function `cleanup-photos` (hapus lewat Storage API, isi `photo_deleted_at`, maksimal 500 per jalan)
+- [ ] Email peringatan mingguan ke admin aktif (library SMTP Deno, sudah disetujui)
+- [ ] `pg_cron` + `pg_net` harian 02.00 WIB dengan `CRON_SECRET`
+- Selesai jika: lokal, foto dengan tanggal lewat retensi terhapus dari storage dan barisnya tetap ada; foto dalam masa peringatan muncul di `photos_expiring()`; email masuk ke Mailpit.
 
 ---
 
 ## Frontend (`frontend/`)
 
-### FE-1 · Kerangka SvelteKit 3 ✔
-### FE-2 · Layout & desain ✔
-### FE-3 · Beranda ✔ — 4 jenis sampah, sorotan eco-enzyme, contoh pengolahan, materi terbaru
-### FE-4 · Materi ✔
-### FE-5 · Contoh pengolahan ✔ — `/pengolahan`, `/pengolahan/[slug]`
-### FE-6 · Panduan ✔
-### FE-7 · Kuis ✔
-### FE-8 · Tantangan + Tentang ✔
+### FE-13 · Klien Supabase untuk halaman publik
+- [ ] Ganti `pocketbase` dengan `@supabase/supabase-js`; `#lib/supabase.ts` + helper URL gambar bucket `konten`
+- [ ] Port `+page.ts` beranda, materi, pengolahan, panduan, kuis, tantangan (filter kategori, pencarian, paginasi)
+- [ ] `vercel.json` (SPA fallback, header keamanan, cache `/_app/immutable/`)
+- Selesai jika: C5; `npm run check` bersih.
 
-### FE-9 · Login & guard dashboard
-- [x] `/login`: `pb.collection('users').authWithPassword`, pesan error berbahasa Indonesia
-- [x] Layout `/dashboard`: redirect ke `/login` jika belum login; menu; tombol keluar
+### FE-14 · Akun
+- [ ] `/masuk`, `/daftar`, `/lupa-password`, `/akun/password`, `/akun`, `/akun/menunggu`
+- [ ] `#lib/auth.ts`: sesi, profil, redirect per peran; guard `+layout.ts` per grup
+- [ ] Validasi nomor WA (normalisasi ke `62…`), pesan error berbahasa Indonesia
+- Selesai jika: C6.
 
-### FE-10 · CRUD konten
-- [x] Materi (editor rich text), contoh pengolahan (daftar bahan/hasil/manfaat, pilih panduan), panduan (editor langkah + gambar), kuis (editor soal, urutan), tantangan (tugas harian)
-- [x] Upload gambar: resize di browser ke lebar maksimum 1600 px webp sebelum unggah
-- [x] Tombol terbit/sembunyikan
+### FE-15 · Petugas
+- [ ] `/petugas` (RT hari ini, rumah urut estimasi jam jemput, status per rumah, tombol WA), `/petugas/catat/[rumah]` (4 input kg, kamera, "Tidak ada sampah"), `/petugas/jadwal`, `/petugas/ringkasan`
+- [ ] `#lib/image.ts`: kompres sesuai SPEC §4.6 (foto bukti 1024 px, ≤ 60 KB)
+- Selesai jika: catat satu rumah dari HP (viewport 360 px) tanpa scroll horizontal; foto tersimpan di `bukti-angkut`.
 
-### FE-11 · Akun admin
-- [x] Buat (email, nama, password awal), nonaktifkan, reset password
+### FE-16 · Warga
+- [ ] `/warga`: jadwal RT, estimasi jam jemput, status hari ini, petugas + tombol WA, total per kategori dengan filter 1 minggu / 1 bulan / 1 tahun, grafik batang bertumpuk (SVG, tanpa library)
+- [ ] `/warga/riwayat`: daftar + foto (signed URL)
+- Selesai jika: C7.
 
-### FE-12 · Dockerfile frontend + nginx
-- [x] `nginx/default.conf` (proxy `/api/`, blok `/_/`, SPA fallback, cache aset, header keamanan)
-- [x] Multi-stage `node` → `nginxinc/nginx-unprivileged:alpine`, context root repo
+### FE-17 · Komponen dashboard bersama
+- [ ] `StatCards` (kg per kategori), `StackedBars` (SVG + tabel angka untuk aksesibilitas), `PeriodFilter`
+- Dipakai oleh warga, petugas, dan admin.
+
+### FE-18 · Admin Gaslah
+- [ ] `/admin` ringkasan (SPEC §3.3 butir 1) + banner peringatan foto yang akan dihapus
+- [ ] `/admin/rt[/id]` (RT, hari, jam, petugas; rumah dengan urutan dan estimasi jam jemput, tombol "Isi otomatis")
+- [ ] `/admin/foto` (daftar foto yang akan dihapus, unduh, pengaturan masa simpan)
+- [ ] `/admin/petugas`, `/admin/warga` (undang, verifikasi, tolak, aktifkan kembali, pindah RT, nonaktifkan), `/admin/akun`
+- [ ] `/admin/pengambilan` (filter tanggal/petugas/RT, lihat foto, koreksi)
+
+### FE-19 · Admin konten (port dari `/dashboard`)
+- [ ] `sections` di `#lib/admin.ts` dipetakan ke tabel Supabase; editor generik tetap
+- [ ] Upload gambar ke bucket `konten`; editor langkah panduan
+- [ ] Hapus `/dashboard`, `/login`, `pb.ts`, dependency `pocketbase`
 
 ---
 
-## Deploy (`deploy/`, `Makefile`)
+## Rilis
 
-### OPS-1 · Compose & Makefile ✔
-- [x] `deploy/docker-compose.yml` sesuai SPEC §9; `Makefile`: `dev`, `test`, `build`, `ship`, `deploy`, `local`
-- [x] Uji lokal compose dengan image amd64 (trace ujung ke ujung: publik, kuis, tantangan, admin, upload, nonaktif, `/_/` 404)
+### OPS-5 · Supabase cloud
+- [ ] Project region Singapore; `supabase link`; `db push`; `functions deploy admin-users cleanup-photos`; secrets; `pg_cron`
+- [ ] Auth: site URL, redirect URL, template email bahasa Indonesia
+- [ ] SMTP Gmail (akun khusus + App Password) sampai domain sendiri ada
+- [ ] Admin pertama (SPEC §9 langkah 4)
 
-### OPS-2 · Persiapan Pi (sekali) ✔
-- [x] `/mnt/ssd/edusampah/pb_data` milik 65532; `~/docker/edusampah/`; port 8092 dan 8093 masih kosong
+### OPS-6 · Vercel
+- [ ] Import repo, root `frontend`, env `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`
+- [ ] Preview deploy berjalan dengan project Supabase cloud
 
-### OPS-3 · Rilis pertama
-- [x] `make build ship deploy` (rilis `e5cf70e`)
-- [x] Backup harian 03:00, simpan 7 (migrasi `3_settings.go`, bersama trusted proxy `CF-Connecting-IP` dan rate limit)
-- [ ] Superuser + admin pertama lewat SSH tunnel `/_/` (kredensial dipilih pemilik)
-- [ ] Cloudflare Public Hostname `edusampah.zipzip.my.id` → `HTTP` → `localhost:8092`
+### OPS-7 · Verifikasi live
+- [ ] Uji dari HP di URL `*.vercel.app`: daftar, verifikasi, catat + foto, dashboard warga
+- [ ] Domain sendiri (setelah user memilih): DNS ke Vercel, ganti `site_url` Supabase, SMTP dengan domain
+- [ ] Hentikan stack di Pi (atas persetujuan user)
 
-### OPS-4 · Verifikasi live
-- [x] Di Pi: `/_/` 404 lewat web; RAM backend 28 MB, web 18 MB; rollback ke tag lama dan kembali lancar
-- [ ] HTTPS dari HP setelah hostname Cloudflare aktif
-- Catatan: Pi boot dengan `cgroup_disable=memory`, jadi `mem_limit` di compose tidak berlaku. Mengaktifkannya butuh ubah `/boot/firmware/cmdline.txt` + reboot (memengaruhi semua layanan di Pi), jadi tidak dilakukan.
+### OPS-8 · Bersih-bersih
+- [ ] Hapus `backend/`, `deploy/`, `frontend/Dockerfile`, `frontend/nginx/`; perbarui `Makefile` dan `CLAUDE.md`
 
 ---
 
@@ -98,5 +142,10 @@ Checkpoint:
 
 | Risiko | Mitigasi |
 |---|---|
-| Konten contoh kurang akurat (takaran, klaim keamanan) | Ditinjau admin sebelum rilis publik |
-| Kartu SD rusak | Data dan backup di SSD; salin backup ke luar Pi |
+| Storage 1 GB penuh oleh foto | Kompres ≤ 60 KB (±20.000 foto); retensi foto (default 365 hari) dengan peringatan ke admin; pantau di dashboard Supabase |
+| Project Supabase dijeda (7 hari tanpa aktivitas) | Pencatatan harian menjaga project aktif; jika dijeda, restore dari dashboard |
+| Tidak ada backup otomatis di free tier | Ekspor `db dump` bulanan oleh admin |
+| Email undangan/konfirmasi tidak terkirim atau masuk spam | Gmail SMTP sementara; pindah ke penyedia dengan domain sendiri setelah domain ada |
+| Kebocoran data pribadi warga (alamat, WA) | RLS + test pgTAP per peran; service key hanya di Edge Function |
+| Konten contoh kurang akurat | Ditinjau admin sebelum rilis publik |
+| Sinyal lemah saat petugas mencatat | Foto dikecilkan sebelum unggah; form tidak hilang jika unggah gagal (bisa dicoba ulang) |
