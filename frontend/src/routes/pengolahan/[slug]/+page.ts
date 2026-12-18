@@ -1,19 +1,15 @@
 import { error } from '@sveltejs/kit';
-import { pb } from '#lib/pb.ts';
+import { sb } from '#lib/supabase.ts';
 
 export async function load({ params }) {
-	const method = await pb
-		.collection('methods')
-		.getFirstListItem(pb.filter('slug = {:s}', { s: params.slug }), { expand: 'guide' })
-		.catch(() => error(404, 'Contoh pengolahan tidak ditemukan'));
-	const others = await pb
-		.collection('methods')
-		.getList(1, 3, {
-			filter: pb.filter('category = {:c} && id != {:id}', { c: method.category, id: method.id }),
-			sort: 'order',
-			fields: 'id,collectionId,title,slug,summary,category,difficulty,duration,cover'
-		})
-		.then((r) => r.items)
-		.catch(() => []);
-	return { method, others };
+	const { data: method } = await sb.from('methods').select('*, guide:guides(slug, title, summary, published)').eq('slug', params.slug).maybeSingle();
+	if (!method) error(404, 'Contoh pengolahan tidak ditemukan');
+	const { data: others } = await sb
+		.from('methods')
+		.select('id,title,slug,summary,category,difficulty,duration,cover')
+		.eq('category', method.category)
+		.neq('id', method.id)
+		.order('sort_order')
+		.limit(3);
+	return { method, others: others ?? [] };
 }

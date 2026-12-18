@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fileUrl } from '#lib/pb.ts';
+	import { imageUrl } from '#lib/supabase.ts';
 	import { label } from '#lib/labels.ts';
 
 	let { data } = $props();
@@ -14,7 +14,7 @@
 		<div class="grid">
 			{#each data.guides as g (g.id)}
 				<a class="card" href="/panduan/{g.slug}">
-					{#if g.cover}<img class="card-img" src={fileUrl(g, g.cover, '600x0')} alt="" loading="lazy" />{/if}
+					{#if g.cover}<img class="card-img" src={imageUrl(g.cover)} alt="" loading="lazy" />{/if}
 					<div class="card-body">
 						<span><span class="badge badge-{g.category}">{label('category', g.category)}</span></span>
 						<h3>{g.title}</h3>

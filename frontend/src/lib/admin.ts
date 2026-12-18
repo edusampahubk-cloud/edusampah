@@ -8,7 +8,7 @@ const title: Field = { name: 'title', label: 'Judul', kind: 'text', required: tr
 const category: Field = { name: 'category', label: 'Kategori sampah', kind: 'select', options: labels.category, required: true };
 const cover: Field = { name: 'cover', label: 'Gambar sampul', kind: 'image', help: 'Opsional. Otomatis diperkecil sebelum diunggah.' };
 
-/** Dashboard sections, keyed by the URL segment /dashboard/<key>. */
+/** Bagian konten edukasi di dashboard admin, dengan kunci segmen URL /admin/<key>. `collection` = nama tabel. */
 export const sections: Record<string, Section> = {
 	materi: {
 		collection: 'articles',
@@ -33,8 +33,8 @@ export const sections: Record<string, Section> = {
 			{ name: 'inputs', label: 'Sampah yang bisa diolah', kind: 'list' },
 			{ name: 'outputs', label: 'Hasil', kind: 'list' },
 			{ name: 'benefits', label: 'Manfaat', kind: 'list' },
-			{ name: 'guide', label: 'Panduan terkait', kind: 'guide' },
-			{ name: 'order', label: 'Urutan tampil', kind: 'number', help: 'Angka kecil tampil lebih dulu.' },
+			{ name: 'guide_id', label: 'Panduan terkait', kind: 'guide' },
+			{ name: 'sort_order', label: 'Urutan tampil', kind: 'number', help: 'Angka kecil tampil lebih dulu.' },
 			cover,
 			{ name: 'body', label: 'Penjelasan lengkap', kind: 'rich' }
 		]
@@ -75,25 +75,3 @@ export const sections: Record<string, Section> = {
 		]
 	}
 };
-
-/** Downscale an image to at most `max` px wide and re-encode as WebP, so uploads stay small. */
-export async function resizeImage(file: File, max = 1600): Promise<File> {
-	const bmp = await createImageBitmap(file);
-	const scale = Math.min(1, max / bmp.width);
-	const canvas = document.createElement('canvas');
-	canvas.width = Math.round(bmp.width * scale);
-	canvas.height = Math.round(bmp.height * scale);
-	canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-	const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', 0.85));
-	if (!blob) return file;
-	return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
-}
-
-/** Turn a PocketBase ClientResponseError into an Indonesian message with field details. */
-export function errorText(err: unknown): string {
-	const e = err as { status?: number; response?: { data?: Record<string, { message: string }> } };
-	if (e?.status === 0) return 'Tidak bisa terhubung ke server. Periksa koneksi internet.';
-	if (e?.status === 403 || e?.status === 401) return 'Sesi berakhir atau akses ditolak. Silakan masuk lagi.';
-	const fields = Object.entries(e?.response?.data ?? {}).map(([k, v]) => `${k}: ${v.message}`);
-	return fields.length ? `Periksa isian: ${fields.join('; ')}` : 'Gagal menyimpan. Coba lagi.';
-}

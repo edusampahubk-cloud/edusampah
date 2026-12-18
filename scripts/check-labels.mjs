@@ -1,9 +1,8 @@
 // Memastikan kode di labels.json sama dengan domain category/difficulty di migrasi SQL.
 // Jalankan dari root repo: node scripts/check-labels.mjs
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-// labels.json pindah ke frontend saat FE-13; sebelum itu masih di backend.
-const labelsPath = ['frontend/src/lib/labels.json', 'backend/labels.json'].find((p) => existsSync(p));
+const labelsPath = 'frontend/src/lib/labels.json';
 const labels = JSON.parse(readFileSync(labelsPath, 'utf8'));
 
 const dir = 'supabase/migrations';

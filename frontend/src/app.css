@@ -106,3 +106,34 @@ a.card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgb(0 0 0 / 
 	*, *::before, *::after { animation: none !important; transition: none !important; }
 	.reveal { opacity: 1; transform: none; }
 }
+
+/* Form akun & aplikasi Gaslah */
+.form-box {
+	max-width: 440px; margin: 1.5rem auto; display: flex; flex-direction: column; gap: 0.6rem;
+	background: #fff; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--bayangan); border: 1px solid var(--garis);
+}
+.form-box h1 { margin: 0; font-size: 1.6rem; }
+.form-box .btn { margin-top: 0.4rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; }
+.hint { font-size: 0.85rem; color: var(--teks-lembut); margin: 0; }
+.ok { color: var(--hijau-800); font-weight: 600; }
+.alert { padding: 0.75rem 1rem; border-radius: 10px; border-left: 4px solid var(--hijau-500); background: var(--hijau-50); margin: 0 0 1rem; }
+.alert-warn { border-left-color: var(--peringatan); background: #fff8e1; }
+.alert-bahaya { border-left-color: var(--bahaya); background: #fdecea; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--garis); border-radius: var(--radius); }
+.table-wrap table { width: 100%; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--garis); vertical-align: middle; }
+.table-wrap th { font-size: 0.85rem; color: var(--teks-lembut); background: var(--hijau-50); white-space: nowrap; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; color: var(--hijau-800); }
+.link-btn.danger { color: var(--bahaya); }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.page-head h1 { margin: 0; }
+.small { font-size: 0.85rem; }
+.nowrap { white-space: nowrap; }
+.btn-wa { background: #25d366; border-color: #25d366; color: #0b3d1f; }
+.btn-wa:hover { background: #4be083; border-color: #4be083; color: #0b3d1f; }
+.btn-sm { padding: 0.3rem 0.8rem; font-size: 0.9rem; }
+.check { display: flex; gap: 0.5rem; align-items: center; font-weight: 600; }
+.check input { width: 1.2rem; height: 1.2rem; accent-color: var(--hijau-800); }
+.badge-aktif { background: var(--hijau-100); color: var(--hijau-900); }
+.badge-nonaktif { background: #eeeeee; color: #424242; }

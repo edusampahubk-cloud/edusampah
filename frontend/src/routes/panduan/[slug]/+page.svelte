@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fileUrl } from '#lib/pb.ts';
+	import { imageUrl } from '#lib/supabase.ts';
 	import { label } from '#lib/labels.ts';
 
 	type Step = { title: string; body: string; image?: string };
@@ -20,7 +20,7 @@
 		<span class="badge badge-{g.category}">{label('category', g.category)}</span>
 		<h1>{g.title}</h1>
 		<p class="muted">{g.summary}</p>
-		{#if g.cover}<img src={fileUrl(g, g.cover)} alt="" />{/if}
+		{#if g.cover}<img src={imageUrl(g.cover)} alt="" />{/if}
 
 		{#if materials.length}
 			<section class="materials">
@@ -40,7 +40,7 @@
 				<li>
 					<h3>{s.title}</h3>
 					<p class="pre-line">{s.body}</p>
-					{#if s.image}<img src={fileUrl(g, s.image)} alt="Langkah {i + 1}: {s.title}" loading="lazy" />{/if}
+					{#if s.image}<img src={imageUrl(s.image)} alt="Langkah {i + 1}: {s.title}" loading="lazy" />{/if}
 				</li>
 			{/each}
 		</ol>

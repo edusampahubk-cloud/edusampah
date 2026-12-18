@@ -1,5 +1,5 @@
-// Single source of select labels, shared with the Go backend (go:embed). Vite may read it via server.fs.allow.
-import labels from '../../../backend/labels.json';
+// Label select (kategori, kesulitan). Kodenya dicek terhadap migrasi SQL oleh scripts/check-labels.mjs.
+import labels from './labels.json';
 
 export type LabelGroup = keyof typeof labels;
 export { labels };

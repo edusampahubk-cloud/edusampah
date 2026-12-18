@@ -1,9 +1,8 @@
 <script lang="ts">
-	import type { RecordModel } from 'pocketbase';
-	import { fileUrl } from '#lib/pb.ts';
+	import { imageUrl } from '#lib/supabase.ts';
 	import { label } from '#lib/labels.ts';
 
-	let { m }: { m: RecordModel } = $props();
+	let { m }: { m: Record<string, any> } = $props();
 
 	// Illustration used when a method has no cover photo yet.
 	const icons: Record<string, string> = {
@@ -22,7 +21,7 @@
 
 <a class="card" href="/pengolahan/{m.slug}">
 	{#if m.cover}
-		<img class="card-img" src={fileUrl(m, m.cover, '600x0')} alt="" loading="lazy" />
+		<img class="card-img" src={imageUrl(m.cover)} alt="" loading="lazy" />
 	{:else}
 		<div class="art art-{m.category}" aria-hidden="true"><span>{icon}</span></div>
 	{/if}

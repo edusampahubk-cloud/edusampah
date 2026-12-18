@@ -36,7 +36,7 @@ Checkpoint:
 - [x] Trigger `set_slug()` (unik, `-2`, `-3`)
 - [x] Tabel `profiles` dasar + fungsi `app_role()` (`20261218100000_base.sql`); RLS: publik baca `published`, admin tulis; grant eksplisit
 - [x] Bucket `konten` (publik, 2 MB, jpg/png/webp), policy tulis admin
-- [x] `scripts/check-labels.mjs` (membaca `backend/labels.json` sampai file itu dipindah ke `frontend/src/lib/` di FE-13); `npm test` di root
+- [x] `scripts/check-labels.mjs` (membaca `frontend/src/lib/labels.json`); `npm test` di root
 - Selesai jika: test pgTAP konten lulus (anon hanya `published`, anon tidak bisa menulis, slug). ✔ `supabase/tests/content.test.sql` 19/19
 
 ### SB-3 · Seed konten ✔
@@ -77,43 +77,43 @@ Checkpoint:
 ## Frontend (`frontend/`)
 
 ### FE-13 · Klien Supabase untuk halaman publik
-- [ ] Pindah `backend/labels.json` → `frontend/src/lib/labels.json` (perbarui `labels.ts`, `vite.config.ts`)
-- [ ] Ganti `pocketbase` dengan `@supabase/supabase-js`; `#lib/supabase.ts` + helper URL gambar bucket `konten`
-- [ ] Port `+page.ts` beranda, materi, pengolahan, panduan, kuis, tantangan (filter kategori, pencarian, paginasi)
-- [ ] `vercel.json` (SPA fallback, header keamanan, cache `/_app/immutable/`)
+- [x] Pindah `backend/labels.json` → `frontend/src/lib/labels.json` (perbarui `labels.ts`, `vite.config.ts`)
+- [x] Ganti `pocketbase` dengan `@supabase/supabase-js`; `#lib/supabase.ts` + helper URL gambar bucket `konten`
+- [x] Port `+page.ts` beranda, materi, pengolahan, panduan, kuis, tantangan (filter kategori, pencarian, paginasi)
+- [x] `vercel.json` (SPA fallback, header keamanan, cache `/_app/immutable/`)
 - Selesai jika: C5; `npm run check` bersih.
 
 ### FE-14 · Akun
-- [ ] `/masuk`, `/daftar`, `/lupa-password`, `/akun/password`, `/akun`, `/akun/menunggu`
-- [ ] `#lib/auth.ts`: sesi, profil, redirect per peran; guard `+layout.ts` per grup
-- [ ] Validasi nomor WA (normalisasi ke `62…`), pesan error berbahasa Indonesia
+- [x] `/masuk`, `/daftar`, `/lupa-password`, `/akun/password`, `/akun`, `/akun/menunggu`
+- [x] `#lib/auth.ts`: sesi, profil, redirect per peran; guard `+layout.ts` per grup
+- [x] Validasi nomor WA (normalisasi ke `62…`), pesan error berbahasa Indonesia
 - Selesai jika: C6.
 
 ### FE-15 · Petugas
-- [ ] `/petugas` (RT hari ini, rumah urut estimasi jam jemput, status per rumah, tombol WA), `/petugas/catat/[rumah]` (4 input kg, kamera, "Tidak ada sampah"), `/petugas/jadwal`, `/petugas/ringkasan`
-- [ ] `#lib/image.ts`: kompres sesuai SPEC §4.6 (foto bukti 1024 px, ≤ 60 KB)
+- [x] `/petugas` (RT hari ini, rumah urut estimasi jam jemput, status per rumah, tombol WA), `/petugas/catat/[rumah]` (4 input kg, kamera, "Tidak ada sampah"), `/petugas/jadwal`, `/petugas/ringkasan`
+- [x] `#lib/image.ts`: kompres sesuai SPEC §4.6 (foto bukti 1024 px, ≤ 60 KB)
 - Selesai jika: catat satu rumah dari HP (viewport 360 px) tanpa scroll horizontal; foto tersimpan di `bukti-angkut`.
 
 ### FE-16 · Warga
-- [ ] `/warga`: jadwal RT, estimasi jam jemput, status hari ini, petugas + tombol WA, total per kategori dengan filter 1 minggu / 1 bulan / 1 tahun, grafik batang bertumpuk (SVG, tanpa library)
-- [ ] `/warga/riwayat`: daftar + foto (signed URL)
+- [x] `/warga`: jadwal RT, estimasi jam jemput, status hari ini, petugas + tombol WA, total per kategori dengan filter 1 minggu / 1 bulan / 1 tahun, grafik batang bertumpuk (SVG, tanpa library)
+- [x] `/warga/riwayat`: daftar + foto (signed URL)
 - Selesai jika: C7.
 
 ### FE-17 · Komponen dashboard bersama
-- [ ] `StatCards` (kg per kategori), `StackedBars` (SVG + tabel angka untuk aksesibilitas), `PeriodFilter`
+- [x] `StatCards` (kg per kategori), `StackedBars` (SVG + tabel angka untuk aksesibilitas), `PeriodFilter`
 - Dipakai oleh warga, petugas, dan admin.
 
 ### FE-18 · Admin Gaslah
-- [ ] `/admin` ringkasan (SPEC §3.3 butir 1) + banner peringatan foto yang akan dihapus
-- [ ] `/admin/rt[/id]` (RT, hari, jam, petugas; rumah dengan urutan dan estimasi jam jemput, tombol "Isi otomatis")
-- [ ] `/admin/foto` (daftar foto yang akan dihapus, unduh, pengaturan masa simpan)
-- [ ] `/admin/petugas`, `/admin/warga` (undang, verifikasi, tolak, aktifkan kembali, pindah RT, nonaktifkan), `/admin/akun`
-- [ ] `/admin/pengambilan` (filter tanggal/petugas/RT, lihat foto, koreksi)
+- [x] `/admin` ringkasan (SPEC §3.3 butir 1) + banner peringatan foto yang akan dihapus
+- [x] `/admin/rt[/id]` (RT, hari, jam, petugas; rumah dengan urutan dan estimasi jam jemput, tombol "Isi otomatis")
+- [x] `/admin/foto` (daftar foto yang akan dihapus, unduh, pengaturan masa simpan)
+- [x] `/admin/petugas`, `/admin/warga` (undang, verifikasi, tolak, aktifkan kembali, pindah RT, nonaktifkan), `/admin/akun`
+- [x] `/admin/pengambilan` (filter tanggal/petugas/RT, lihat foto, koreksi)
 
 ### FE-19 · Admin konten (port dari `/dashboard`)
-- [ ] `sections` di `#lib/admin.ts` dipetakan ke tabel Supabase; editor generik tetap
-- [ ] Upload gambar ke bucket `konten`; editor langkah panduan
-- [ ] Hapus `/dashboard`, `/login`, `pb.ts`, dependency `pocketbase`
+- [x] `sections` di `#lib/admin.ts` dipetakan ke tabel Supabase; editor generik tetap
+- [x] Upload gambar ke bucket `konten`; editor langkah panduan
+- [x] Hapus `/dashboard`, `/login`, `pb.ts`, dependency `pocketbase`
 
 ---
 
@@ -121,7 +121,7 @@ Checkpoint:
 
 ### OPS-5 · Supabase cloud
 - [ ] Project region Singapore; `supabase link`; `db push`; `functions deploy admin-users cleanup-photos`; secrets; `pg_cron`
-- [ ] Auth: site URL, redirect URL, template email bahasa Indonesia
+- [ ] Auth: site URL, redirect URL, template email bahasa Indonesia (sudah ada di `supabase/templates/`, salin ke dashboard)
 - [ ] SMTP Gmail (akun khusus + App Password) sampai domain sendiri ada
 - [ ] Admin pertama (SPEC §9 langkah 4)
 
@@ -135,7 +135,7 @@ Checkpoint:
 - [ ] Hentikan stack di Pi (atas persetujuan user)
 
 ### OPS-8 · Bersih-bersih
-- [ ] Hapus `backend/`, `deploy/`, `frontend/Dockerfile`, `frontend/nginx/`; perbarui `Makefile` dan `CLAUDE.md`
+- [x] Hapus `backend/`, `deploy/`, `frontend/Dockerfile`, `frontend/nginx/`; perbarui `Makefile` dan `CLAUDE.md` (kode v5 di tag `v5-pocketbase`)
 
 ---
 

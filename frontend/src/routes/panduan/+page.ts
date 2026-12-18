@@ -1,6 +1,6 @@
-import { pb } from '#lib/pb.ts';
+import { sb } from '#lib/supabase.ts';
 
 export async function load() {
-	const guides = await pb.collection('guides').getFullList({ sort: 'created', fields: 'id,collectionId,title,slug,summary,category,cover' });
-	return { guides };
+	const { data } = await sb.from('guides').select('id,title,slug,summary,category,cover').order('created_at');
+	return { guides: data ?? [] };
 }

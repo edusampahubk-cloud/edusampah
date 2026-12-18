@@ -1,31 +1,34 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { untrack } from 'svelte';
-	import type { RecordModel } from 'pocketbase';
-	import { pb, fileUrl } from '#lib/pb.ts';
-	import { resizeImage, errorText, type Field } from '#lib/admin.ts';
+	import { sb, imageUrl, errorText, must } from '#lib/supabase.ts';
+	import { compressImage, GAMBAR_KONTEN } from '#lib/image.ts';
+	import type { Field } from '#lib/admin.ts';
 	import RichText from '#lib/components/admin/RichText.svelte';
 	import ListInput from '#lib/components/admin/ListInput.svelte';
 	import StepsEditor from '#lib/components/admin/StepsEditor.svelte';
 	import QuestionsEditor, { type Q } from '#lib/components/admin/QuestionsEditor.svelte';
 
+	type Row = Record<string, any>;
 	let { data }: { data: any } = $props();
 	const s = $derived(data.section);
 
 	// Local, editable copy of the record, read once. The page wraps this component in {#key} per record.
 	const { record: init, questions: initQuestions, section: initSection } = untrack(() => data);
-	let record = $state<RecordModel | null>(init);
+	let record = $state<Row | null>(init);
 	let values = $state<Record<string, any>>(blank(initSection.fields, init));
 	let published = $state<boolean>(init?.published ?? false);
-	let questions = $state<Q[]>(initQuestions.map((q: RecordModel) => ({ id: q.id, question: q.question, options: q.options, answer: q.answer, explanation: q.explanation })));
-	const originalQuestionIds: string[] = initQuestions.map((q: RecordModel) => q.id);
+	let questions = $state<Q[]>(initQuestions.map((q: Row) => ({ id: q.id, question: q.question, options: q.options, answer: q.answer, explanation: q.explanation })));
+	const originalQuestionIds: string[] = initQuestions.map((q: Row) => q.id);
 	let newImages = $state<Record<string, File | null>>({});
 	let removeImages = $state<Record<string, boolean>>({});
 	let busy = $state(false);
-	let msg = $state('');
-	let ok = $state(false);
+	// Setelah record baru dibuat, halaman pindah ke URL record (?baru=1) dan editor dibuat ulang.
+	let msg = $state(page.url.searchParams.has('baru') ? 'Tersimpan.' : '');
+	let ok = $state(page.url.searchParams.has('baru'));
 
-	function blank(fields: Field[], r: RecordModel | null) {
+	function blank(fields: Field[], r: Row | null) {
 		const v: Record<string, any> = {};
 		for (const f of fields) {
 			if (f.kind === 'image') continue;
@@ -35,25 +38,35 @@
 		return v;
 	}
 
+	let compressing = $state(0);
 	async function pickImage(name: string, input: HTMLInputElement) {
 		const f = input.files?.[0];
-		newImages[name] = f ? await resizeImage(f) : null;
-		removeImages[name] = false;
+		compressing++;
+		try {
+			newImages[name] = f ? await compressImage(f, GAMBAR_KONTEN) : null;
+			removeImages[name] = false;
+		} catch {
+			newImages[name] = null;
+			input.value = '';
+			msg = 'Gambar tidak bisa dibaca. Pilih file JPG, PNG, atau WebP lain.';
+		} finally {
+			compressing--;
+		}
 	}
 
 	async function saveQuestions(quizId: string) {
-		const col = pb.collection('quiz_questions');
 		const keep = new Set<string>();
 		for (const [i, q] of questions.entries()) {
-			const body = { quiz: quizId, order: i + 1, question: q.question, options: q.options.filter((o) => o.trim()), answer: q.answer, explanation: q.explanation };
+			const body = { quiz_id: quizId, sort_order: i + 1, question: q.question, options: q.options.filter((o) => o.trim()), answer: q.answer, explanation: q.explanation };
 			if (q.id) {
-				await col.update(q.id, body);
+				must(await sb.from('quiz_questions').update(body).eq('id', q.id));
 				keep.add(q.id);
 			} else {
-				q.id = (await col.create(body)).id;
+				q.id = must(await sb.from('quiz_questions').insert(body).select('id').single()).id;
 			}
 		}
-		for (const id of originalQuestionIds) if (!keep.has(id)) await col.delete(id);
+		const gone = originalQuestionIds.filter((id) => !keep.has(id));
+		if (gone.length) must(await sb.from('quiz_questions').delete().in('id', gone));
 	}
 
 	async function save(e: SubmitEvent) {
@@ -63,22 +76,42 @@
 		ok = false;
 		try {
 			const body: Record<string, any> = { ...$state.snapshot(values), published };
+			const oldFiles: string[] = [];
 			for (const f of s.fields as Field[]) {
 				if (f.kind === 'list') body[f.name] = (body[f.name] as string[]).map((x) => x.trim()).filter(Boolean);
-				if (f.kind === 'image') {
-					if (newImages[f.name]) body[f.name] = newImages[f.name];
-					else if (removeImages[f.name]) body[f.name] = null;
+				if (f.kind === 'number') body[f.name] = Number(body[f.name]) || 0;
+				if ((f.kind === 'select' || f.kind === 'guide') && body[f.name] === '') body[f.name] = null;
+				if (f.kind === 'image' && removeImages[f.name] && record?.[f.name]) {
+					body[f.name] = null;
+					oldFiles.push(record[f.name]);
 				}
 			}
-			const col = pb.collection(s.collection);
-			const saved = record ? await col.update(record.id, body) : await col.create(body);
+			const table = sb.from(s.collection);
+			let saved: Row = record
+				? must(await table.update(body).eq('id', record.id).select().single())
+				: must(await table.insert(body).select().single());
+			// Gambar diunggah setelah baris punya id: konten/<tabel>/<id>/<acak>.webp
+			const covers: Record<string, string> = {};
+			for (const [name, file] of Object.entries(newImages)) {
+				if (!file) continue;
+				const path = `${s.collection}/${saved.id}/${crypto.randomUUID().slice(0, 8)}.webp`;
+				must(await sb.storage.from('konten').upload(path, file, { contentType: 'image/webp' }));
+				if (saved[name]) oldFiles.push(saved[name]);
+				covers[name] = path;
+			}
+			if (Object.keys(covers).length) saved = must(await sb.from(s.collection).update(covers).eq('id', saved.id).select().single());
+			if (s.collection === 'guides' && record) {
+				const after = new Set((saved.steps ?? []).map((x: Row) => x.image));
+				for (const st of record.steps ?? []) if (st.image && !after.has(st.image)) oldFiles.push(st.image);
+			}
+			if (oldFiles.length) await sb.storage.from('konten').remove(oldFiles);
 			if (s.collection === 'quizzes') await saveQuestions(saved.id);
 			newImages = {};
 			removeImages = {};
 			msg = 'Tersimpan.';
 			ok = true;
 			if (!record) {
-				goto(`/dashboard/${data.key}/${saved.id}`, { replace: true });
+				goto(`/admin/${data.key}/${saved.id}?baru=1`, { replace: true });
 				return;
 			}
 			record = saved;
@@ -90,9 +123,9 @@
 	}
 </script>
 
-<svelte:head><title>{record ? 'Ubah' : 'Tambah'} {s.singular} · Dashboard</title></svelte:head>
+<svelte:head><title>{record ? 'Ubah' : 'Tambah'} {s.singular} · Admin</title></svelte:head>
 
-<p><a href="/dashboard/{data.key}">← {s.title}</a></p>
+<p><a href="/admin/{data.key}">← {s.title}</a></p>
 <h1>{record ? `Ubah ${s.singular}` : `Tambah ${s.singular}`}</h1>
 
 <form onsubmit={save}>
@@ -124,7 +157,7 @@
 			{:else if f.kind === 'image'}
 				{#if record?.[f.name] && !removeImages[f.name] && !newImages[f.name]}
 					<div class="img">
-						<img src={fileUrl(record, record[f.name], '600x0')} alt="Gambar saat ini" />
+						<img src={imageUrl(record[f.name])} alt="Gambar saat ini" />
 						<button type="button" class="link danger" onclick={() => (removeImages[f.name] = true)}>Hapus gambar</button>
 					</div>
 				{/if}
@@ -145,7 +178,7 @@
 	<label class="check"><input type="checkbox" bind:checked={published} /> Terbitkan (tampil untuk pengunjung)</label>
 
 	<div class="savebar">
-		<button class="btn" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button>
+		<button class="btn" disabled={busy || compressing > 0}>{busy ? 'Menyimpan…' : compressing ? 'Mengecilkan gambar…' : 'Simpan'}</button>
 		{#if record?.published}<a href="{s.publicPath}/{record.slug}" target="_blank" rel="noopener">Lihat di situs ↗</a>{/if}
 		{#if msg}<span class:error={!ok} class:ok role="status">{msg}</span>{/if}
 	</div>

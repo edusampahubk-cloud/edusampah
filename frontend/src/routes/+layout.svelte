@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
+	import { sb } from '#lib/supabase.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -13,7 +15,14 @@
 		['/kuis', 'Kuis'],
 		['/tantangan', 'Tantangan']
 	];
-	const isDashboard = $derived(page.url.pathname.startsWith('/dashboard') || page.url.pathname === '/login');
+	// Area aplikasi (admin, petugas, warga) memakai header ringkas tanpa menu edukasi dan footer.
+	const isApp = $derived(/^\/(admin|petugas|warga)(\/|$)/.test(page.url.pathname));
+	let loggedIn = $state(false);
+	onMount(() => {
+		sb.auth.getSession().then(({ data }) => (loggedIn = !!data.session));
+		const { data } = sb.auth.onAuthStateChange((_e, session) => (loggedIn = !!session));
+		return () => data.subscription.unsubscribe();
+	});
 
 	$effect(() => {
 		page.url.pathname;
@@ -38,7 +47,7 @@
 			<span>Edu<strong>Sampah</strong></span>
 		</a>
 
-		{#if !isDashboard}
+		{#if !isApp}
 			<button class="menu-btn" aria-expanded={menuOpen} aria-controls="nav-utama" onclick={() => (menuOpen = !menuOpen)}>
 				<span class="sr-only">Menu</span>
 				<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" /></svg>
@@ -47,6 +56,7 @@
 				{#each nav as [href, text] (href)}
 					<a {href} aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}>{text}</a>
 				{/each}
+				<a class="login" href="/masuk" aria-current={page.url.pathname === '/masuk' ? 'page' : undefined}>{loggedIn ? 'Dashboard saya' : 'Masuk'}</a>
 			</nav>
 			<div class="partners-top">
 				<img src="/logo/ubk.jpg" alt="Universitas Bhakti Kencana" height="40" width="51" />
@@ -60,13 +70,13 @@
 	{@render children()}
 </div>
 
-{#if !isDashboard}
+{#if !isApp}
 	<footer class="site-footer">
 		<div class="container foot">
 			<div>
 				<strong>EduSampah</strong>
 				<p class="muted">Belajar memilah dan mengolah sampah rumah tangga, dari dapur sendiri.</p>
-				<p><a href="/tentang">Tentang program</a> · <a href="/login">Masuk pengelola</a></p>
+				<p><a href="/tentang">Tentang program</a> · <a href="/daftar">Daftar layanan Gaslah</a> · <a href="/masuk">Masuk</a></p>
 			</div>
 			<div class="partners">
 				<span class="muted">Didukung oleh</span>
@@ -88,6 +98,7 @@
 	nav { display: none; width: 100%; flex-direction: column; padding-bottom: 0.75rem; }
 	nav.open { display: flex; }
 	nav a { padding: 0.6rem 0.25rem; text-decoration: none; color: var(--teks); font-weight: 600; border-radius: 8px; }
+	nav a.login { border: 2px solid var(--hijau-500); border-radius: 999px; text-align: center; margin-top: 0.3rem; }
 	nav a[aria-current='page'] { color: var(--hijau-800); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
 	.partners-top { display: none; }
 	.partners-top img, .logos img { height: 40px; width: auto; }
@@ -96,6 +107,7 @@
 		.menu-btn { display: none; }
 		nav { display: flex; flex-direction: row; width: auto; padding: 0; gap: 0.25rem; margin-left: 1rem; }
 		nav a { padding: 0.4rem 0.6rem; }
+		nav a.login { margin: 0 0 0 0.4rem; padding: 0.3rem 0.9rem; }
 		.partners-top { display: flex; gap: 0.75rem; margin-left: auto; }
 	}
 

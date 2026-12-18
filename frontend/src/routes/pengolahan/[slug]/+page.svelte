@@ -1,11 +1,11 @@
 <script lang="ts">
 	import MethodCard from '#lib/components/MethodCard.svelte';
-	import { fileUrl } from '#lib/pb.ts';
+	import { imageUrl } from '#lib/supabase.ts';
 	import { label } from '#lib/labels.ts';
 
 	let { data } = $props();
 	const m = $derived(data.method);
-	const guide = $derived(m.expand?.guide);
+	const guide = $derived(m.guide);
 	const lists = $derived(
 		[
 			['♻ Sampah yang bisa diolah', m.inputs],
@@ -30,7 +30,7 @@
 	<h1>{m.title}</h1>
 	<p class="lead">{m.summary}</p>
 
-	{#if m.cover}<img class="cover" src={fileUrl(m, m.cover)} alt="" />{/if}
+	{#if m.cover}<img class="cover" src={imageUrl(m.cover)} alt="" />{/if}
 
 	{#if lists.length}
 		<section class="facts">

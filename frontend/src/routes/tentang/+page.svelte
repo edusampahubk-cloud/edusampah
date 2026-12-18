@@ -32,10 +32,27 @@
 		</figure>
 	</div>
 
-	<h2>Privasi</h2>
+	<h2>Layanan Gaslah</h2>
 	<p>
-		Kamu tidak perlu mendaftar untuk memakai EduSampah. Skor kuis dan progres tantangan hanya disimpan di browser perangkatmu dan tidak
-		dikirim ke server.
+		Gaslah adalah petugas angkut sampah yang sudah dipilah dari rumah warga. Jadwal dibagi per RT, dan setiap rumah mendapat estimasi jam
+		jemput. Petugas mencatat berat sampah organik, anorganik, B3, dan residu, beserta foto bukti, sehingga warga bisa melihat berapa banyak
+		sampah yang sudah terkumpul. <a href="/daftar">Daftar layanan Gaslah</a>.
+	</p>
+
+	<h2 id="privasi">Privasi</h2>
+	<p>
+		Materi, kuis, dan tantangan bisa dipakai tanpa mendaftar. Skor kuis dan progres tantangan hanya disimpan di browser perangkatmu dan
+		tidak dikirim ke server.
+	</p>
+	<p>Jika kamu mendaftar layanan Gaslah, kami menyimpan:</p>
+	<ul>
+		<li>nama kepala keluarga, email, nomor WhatsApp, alamat rumah, dan RT;</li>
+		<li>catatan pengambilan sampah: tanggal, berat per kategori, catatan petugas, dan foto bukti.</li>
+	</ul>
+	<p>
+		Alamat dan nomor WA hanya bisa dilihat admin dan petugas Gaslah yang melayani RT-mu. Foto bukti hanya bisa dilihat olehmu, petugas RT-mu,
+		dan admin. Foto dihapus otomatis setelah masa simpan (standar 1 tahun); data beratnya tetap disimpan untuk rekap. Lokasi GPS di foto
+		kamera dibuang sebelum diunggah. Untuk mengubah atau menghapus datamu, hubungi admin EduSampah.
 	</p>
 </main>
 

@@ -1,10 +1,9 @@
 <script lang="ts">
-	import type { RecordModel } from 'pocketbase';
-	import { pb, fileUrl } from '#lib/pb.ts';
-	import { resizeImage, errorText } from '#lib/admin.ts';
+	import { sb, imageUrl, errorText, must } from '#lib/supabase.ts';
+	import { compressImage, GAMBAR_KONTEN } from '#lib/image.ts';
 
 	type Step = { title: string; body: string; image?: string };
-	let { value = $bindable([]), record = $bindable(null) }: { value: Step[]; record: RecordModel | null } = $props();
+	let { value = $bindable([]), record = $bindable(null) }: { value: Step[]; record: Record<string, any> | null } = $props();
 	let msg = $state('');
 
 	function move(i: number, d: number) {
@@ -15,33 +14,25 @@
 		value = a;
 	}
 
-	// Step images live in the guide's `step_images` file field; a step stores the file name.
+	// Gambar langkah disimpan di bucket konten: guides/<id>/langkah-<acak>.webp; langkah menyimpan path-nya.
+	// File lama tidak langsung dihapus supaya halaman publik tetap benar sampai panduan disimpan.
 	async function upload(i: number, input: HTMLInputElement) {
 		const file = input.files?.[0];
 		if (!file || !record) return;
 		msg = 'Mengunggah gambar…';
 		try {
-			const before = new Set<string>(record.step_images ?? []);
-			const updated = await pb.collection('guides').update(record.id, { 'step_images+': await resizeImage(file) });
-			const name = (updated.step_images as string[]).find((n) => !before.has(n));
-			if (value[i].image) await pb.collection('guides').update(record.id, { 'step_images-': [value[i].image] });
-			record = await pb.collection('guides').getOne(record.id);
-			value[i].image = name ?? '';
+			const path = `guides/${record.id}/langkah-${crypto.randomUUID().slice(0, 8)}.webp`;
+			must(await sb.storage.from('konten').upload(path, await compressImage(file, GAMBAR_KONTEN), { contentType: 'image/webp' }));
+			value[i].image = path;
 			msg = 'Gambar diunggah. Jangan lupa klik Simpan.';
 		} catch (e) {
 			msg = errorText(e);
 		}
 		input.value = '';
 	}
-	async function removeImage(i: number) {
-		if (!record || !value[i].image) return;
-		try {
-			await pb.collection('guides').update(record.id, { 'step_images-': [value[i].image] });
-			record = await pb.collection('guides').getOne(record.id);
-			value[i].image = '';
-		} catch (e) {
-			msg = errorText(e);
-		}
+	function removeImage(i: number) {
+		value[i].image = '';
+		msg = 'Gambar dilepas dari langkah. Klik Simpan untuk menerapkan.';
 	}
 </script>
 
@@ -53,7 +44,7 @@
 			<textarea aria-label="Isi langkah {i + 1}" rows="3" placeholder="Penjelasan langkah" bind:value={step.body}></textarea>
 			<div class="img">
 				{#if step.image && record}
-					<img src={fileUrl(record, step.image, '600x0')} alt="Gambar langkah {i + 1}" />
+					<img src={imageUrl(step.image)} alt="Gambar langkah {i + 1}" />
 					<button type="button" class="link danger" onclick={() => removeImage(i)}>Hapus gambar</button>
 				{/if}
 				{#if record}

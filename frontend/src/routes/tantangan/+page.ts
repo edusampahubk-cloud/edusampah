@@ -1,6 +1,6 @@
-import { pb } from '#lib/pb.ts';
+import { sb } from '#lib/supabase.ts';
 
 export async function load() {
-	const challenges = await pb.collection('challenges').getFullList({ sort: 'duration_days', fields: 'id,title,slug,description,duration_days,badge_name' });
-	return { challenges };
+	const { data } = await sb.from('challenges').select('id,title,slug,description,duration_days,badge_name').order('duration_days');
+	return { challenges: data ?? [] };
 }

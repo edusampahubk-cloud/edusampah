@@ -3,7 +3,7 @@
 	import EcoJar from '#lib/components/EcoJar.svelte';
 	import SortGame from '#lib/components/SortGame.svelte';
 	import MethodCard from '#lib/components/MethodCard.svelte';
-	import { fileUrl } from '#lib/pb.ts';
+	import { imageUrl } from '#lib/supabase.ts';
 	import { label } from '#lib/labels.ts';
 	import { reveal } from '#lib/reveal.ts';
 
@@ -112,7 +112,7 @@
 				</ol>
 				<div class="btn-row">
 					<a class="btn" href="/pengolahan/{eco.slug}">Pelajari eco-enzyme</a>
-					{#if eco.expand?.guide}<a class="btn btn-outline" href="/panduan/{eco.expand.guide.slug}">Panduan membuat</a>{/if}
+					{#if eco.guide}<a class="btn btn-outline" href="/panduan/{eco.guide.slug}">Panduan membuat</a>{/if}
 					<a class="btn btn-outline" href="/kuis/mengenal-eco-enzyme">Kuis eco-enzyme</a>
 				</div>
 			</div>
@@ -140,7 +140,7 @@
 			<div class="grid">
 				{#each data.articles as a, i (a.id)}
 					<a class="card" href="/materi/{a.slug}" use:reveal={i * 100}>
-						{#if a.cover}<img class="card-img" src={fileUrl(a, a.cover, '600x0')} alt="" loading="lazy" />{/if}
+						{#if a.cover}<img class="card-img" src={imageUrl(a.cover)} alt="" loading="lazy" />{/if}
 						<div class="card-body">
 							<span><span class="badge badge-{a.category}">{label('category', a.category)}</span></span>
 							<h3>{a.title}</h3>
@@ -153,6 +153,22 @@
 		</div>
 	</section>
 {/if}
+
+<section class="section gaslah-band">
+	<div class="container gaslah" use:reveal>
+		<div>
+			<h2>🚛 Layanan angkut Gaslah</h2>
+			<p>
+				Sudah memilah sampah di rumah? Petugas Gaslah menjemputnya sesuai jadwal RT, menimbang per jenis, dan mencatatnya. Lihat jadwal,
+				estimasi jam jemput, dan berapa kilogram sampah yang sudah kamu kumpulkan.
+			</p>
+		</div>
+		<div class="btn-row">
+			<a class="btn btn-lg" href="/daftar">Daftar rumah</a>
+			<a class="btn btn-outline btn-lg" href="/masuk">Masuk</a>
+		</div>
+	</div>
+</section>
 
 <section class="cta-band">
 	<div class="container cta" use:reveal>
@@ -168,6 +184,11 @@
 </section>
 
 <style>
+	.gaslah-band { background: #fff; border-top: 1px solid var(--garis); }
+	.gaslah { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; }
+	.gaslah > div:first-child { max-width: 640px; }
+	.gaslah h2 { margin: 0 0 0.4rem; }
+	.gaslah p { margin: 0; }
 	.hero { background: radial-gradient(circle at 85% 20%, #fff9c4 0, transparent 35%), linear-gradient(160deg, var(--hijau-50), var(--hijau-100)); padding: 2.5rem 0 1.5rem; overflow: hidden; }
 	.hero-grid { display: grid; gap: 1.5rem; align-items: center; }
 	@media (min-width: 860px) { .hero-grid { grid-template-columns: 1.1fr 1fr; } }

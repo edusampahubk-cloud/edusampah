@@ -1,18 +1,14 @@
 import { error } from '@sveltejs/kit';
-import { pb } from '#lib/pb.ts';
+import { sb } from '#lib/supabase.ts';
 
 export async function load({ params }) {
-	const article = await pb
-		.collection('articles')
-		.getFirstListItem(pb.filter('slug = {:s}', { s: params.slug }))
-		.catch(() => error(404, 'Materi tidak ditemukan'));
-	const related = await pb
-		.collection('articles')
-		.getList(1, 3, {
-			filter: pb.filter('category = {:c} && id != {:id}', { c: article.category, id: article.id }),
-			fields: 'id,title,slug'
-		})
-		.then((r) => r.items)
-		.catch(() => []);
-	return { article, related };
+	const { data: article } = await sb.from('articles').select('*').eq('slug', params.slug).maybeSingle();
+	if (!article) error(404, 'Materi tidak ditemukan');
+	const { data: related } = await sb
+		.from('articles')
+		.select('id,title,slug')
+		.eq('category', article.category)
+		.neq('id', article.id)
+		.limit(3);
+	return { article, related: related ?? [] };
 }

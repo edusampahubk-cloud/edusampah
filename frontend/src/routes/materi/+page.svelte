@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Pagination from '#lib/components/Pagination.svelte';
-	import { fileUrl } from '#lib/pb.ts';
+	import { imageUrl } from '#lib/supabase.ts';
 	import { labels, label } from '#lib/labels.ts';
 	import { setQuery } from '#lib/url.ts';
 
@@ -25,7 +25,7 @@
 		<div class="grid">
 			{#each data.list.items as a (a.id)}
 				<a class="card" href="/materi/{a.slug}">
-					{#if a.cover}<img class="card-img" src={fileUrl(a, a.cover, '600x0')} alt="" loading="lazy" />{/if}
+					{#if a.cover}<img class="card-img" src={imageUrl(a.cover)} alt="" loading="lazy" />{/if}
 					<div class="card-body">
 						<span><span class="badge badge-{a.category}">{label('category', a.category)}</span></span>
 						<h3>{a.title}</h3>

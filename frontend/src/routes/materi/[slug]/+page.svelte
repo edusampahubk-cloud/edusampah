@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fileUrl } from '#lib/pb.ts';
+	import { imageUrl } from '#lib/supabase.ts';
 	import { label } from '#lib/labels.ts';
 
 	let { data } = $props();
@@ -17,7 +17,7 @@
 		<span class="badge badge-{a.category}">{label('category', a.category)}</span>
 		<h1>{a.title}</h1>
 		{#if a.excerpt}<p class="lead muted">{a.excerpt}</p>{/if}
-		{#if a.cover}<img src={fileUrl(a, a.cover)} alt="" />{/if}
+		{#if a.cover}<img src={imageUrl(a.cover)} alt="" />{/if}
 		<!-- Body is rich text written by admins in the dashboard editor (trusted). -->
 		{@html a.body}
 	</article>

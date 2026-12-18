@@ -25,6 +25,6 @@
 		"vite": "^8.3.8"
 	},
 	"dependencies": {
-		"pocketbase": "^0.29.0"
+		"@supabase/supabase-js": "^2.120.1"
 	}
 }
