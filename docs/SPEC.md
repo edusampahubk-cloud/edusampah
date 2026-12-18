@@ -2,7 +2,7 @@
 
 Status: v6.1 · 2026-12-18 (keputusan terbuka dijawab user 2026-12-18, lihat §14; menu Gaslah dari presentasi `docs/edukasi sampah.pdf` hlm. 21–27, §3.6)
 Sumber: `docs/prompt.md`, arahan user 2026-12-04 (v5: edukasi + contoh pengolahan), arahan user 2026-12-18 (v6: pindah ke Supabase + Vercel; fitur pengangkutan sampah **Gaslah**)
-Domain: belum ditentukan. Sementara memakai domain bawaan Vercel (`<project>.vercel.app`)
+Domain: `https://edusampah.zipzip.my.id` (CNAME di Cloudflare ke Vercel, DNS only; sejak 2026-12-18). `https://edusampah.vercel.app` tetap aktif sebagai cadangan
 
 Perubahan dari v5:
 - Backend Go + PocketBase di Raspberry Pi diganti **Supabase** (Postgres, Auth, Storage, Edge Functions). Frontend di-hosting di **Vercel**. Keduanya memakai free tier.
@@ -454,7 +454,7 @@ Palet dan aturan logo sama dengan v5:
 | 1 | Arti "Gaslah" | Petugas angkut sampah yang sudah dipilah warga |
 | 2 | Pembagian jadwal | Per RT. Setiap rumah mendapat estimasi jam jemput |
 | 3 | Foto bukti | Disimpan di object storage (Supabase Storage) dengan masa simpan. Admin diberi peringatan sebelum foto dihapus. Default 365 hari, peringatan 14 hari sebelumnya; bisa diubah admin |
-| 4 | Domain | Belum ditentukan. Sementara memakai domain bawaan Vercel |
+| 4 | Domain | `edusampah.zipzip.my.id` (2026-12-18), menggantikan situs v5 di Pi pada alamat yang sama |
 | 5 | Pendaftar ditolak | Bisa diaktifkan kembali oleh admin dengan email yang sama |
 | 6 | Status pilah | 4 kategori tetap, ditambah isian berat "belum terpilah (campur)" |
 | 7 | Jadwal di menu Gaslah | Tetap per RT, ditampilkan dikelompokkan per RW; ditambah jadwal timbang & setor (semua RW) yang diatur admin |

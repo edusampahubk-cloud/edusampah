@@ -4,7 +4,7 @@ Checklist rilis pertama (PLAN OPS-5 … OPS-7). Cara membuat akun Gmail, Supabas
 
 > **Penting:** Supabase CLI 3.x menarget DB **lokal** secara default. Perintah ke cloud butuh `--remote` (atau `--project-ref`) dan `--yes`.
 
-Project saat ini: ref `ezwymuzwzfjyekktsocd` (region ap-southeast-1, Singapura), situs `https://edusampah.vercel.app`.
+Project saat ini: ref `ezwymuzwzfjyekktsocd` (region ap-southeast-1, Singapura), situs `https://edusampah.zipzip.my.id` (CNAME `edusampah` di Cloudflare → Vercel, **DNS only**; cadangan `https://edusampah.vercel.app`). Site URL Supabase dan secret `APP_URL` memakai domain ini.
 
 Ganti `<ref>` dengan project ref Supabase (kode di URL `supabase.com/dashboard/project/<ref>`) dan `<app>` dengan nama project Vercel (`https://<app>.vercel.app`).
 

@@ -515,8 +515,8 @@
     "production": {
       "project_id": "ezwymuzwzfjyekktsocd",
       "auth": {
-        "site_url": "https://edusampah.vercel.app",
-        "additional_redirect_urls": ["https://edusampah.vercel.app/**"],
+        "site_url": "https://edusampah.zipzip.my.id",
+        "additional_redirect_urls": ["https://edusampah.vercel.app/**", "https://edusampah.zipzip.my.id/**"],
         // Sisanya menjaga nilai bawaan cloud (config lokal memakai nilai khusus pengembangan).
         "email": { "max_frequency": "1m0s", "otp_length": 8 },
         "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } },

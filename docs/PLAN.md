@@ -144,7 +144,7 @@ Checkpoint:
 
 ### OPS-7 · Verifikasi live
 - [ ] Uji dari HP di URL `*.vercel.app`: daftar, verifikasi, catat + foto, dashboard warga
-- [ ] Domain sendiri (setelah user memilih): DNS ke Vercel, ganti `site_url` Supabase, SMTP dengan domain
+- [x] Domain `edusampah.zipzip.my.id`: CNAME Cloudflare (DNS only) ke Vercel, `site_url` + redirect Supabase, `APP_URL` (SMTP tetap Gmail)
 - [ ] Hentikan stack di Pi (atas persetujuan user)
 
 ### OPS-8 · Bersih-bersih
