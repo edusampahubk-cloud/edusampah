@@ -1,9 +1,9 @@
-<!-- Template email Auth EduSampah. Salin isinya ke Supabase Dashboard → Authentication → Emails untuk project cloud. -->
+<!-- Template email Auth EduSampah. Tautan ke /akun/konfirmasi (token_hash) supaya cocok dengan PKCE dan tidak terpakai oleh pemindai tautan email. Salin isinya ke Supabase Dashboard → Authentication → Emails untuk project cloud. -->
 <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1b2a1b;line-height:1.5">
   <h2 style="color:#33691e">EduSampah</h2>
   <p>Anda diundang menggunakan EduSampah. Klik tombol di bawah untuk membuat kata sandi dan mulai memakai akun Anda.</p>
   <p style="margin:24px 0">
-    <a href="{{ .ConfirmationURL }}" style="background:#8bc34a;color:#1b3a0f;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Buat kata sandi</a>
+    <a href="{{ .SiteURL }}/akun/konfirmasi?token_hash={{ .TokenHash }}&amp;type=invite" style="background:#8bc34a;color:#1b3a0f;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Buat kata sandi</a>
   </p>
   <p style="font-size:13px;color:#555">Tautan ini hanya berlaku sekali. Jika sudah kedaluwarsa, minta admin mengirim undangan ulang.</p>
 </div>
