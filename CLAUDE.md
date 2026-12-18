@@ -17,10 +17,16 @@ Rule: after finishing or pausing any task, update this section before ending the
 - **Last (2026-12-18):**
   - SB-1..SB-8, FE-13..FE-19 and OPS-8 are done and merged to `main`.
   - Checks passed: 65/65 pgTAP tests, `svelte-check` with 0 errors, and an ad hoc Playwright flow (register → confirm email → admin approve → petugas record with photo → warga dashboard; content editor with cover).
-- **Next:** OPS-5..OPS-7 (cloud deploy, see PLAN). `main` was pushed at `6d071b2`; the Supabase CLI is not logged in yet (the user runs `npx supabase login`, then gives the project ref). These need the user's accounts:
-  - Supabase: migrations applied via the GitHub integration or `npx supabase db push`; Edge Functions deploy and secrets; Vault secrets `project_url` / `cron_secret`; Auth Site URL, redirect URLs, SMTP and Indonesian email templates (`supabase/templates/`); first admin.
-  - Vercel: root dir `frontend`, env vars `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`.
-  - The v5 stack on the Pi keeps running until the user approves stopping it.
+- **Deploy (2026-12-18):**
+  - Live at `https://edusampah.vercel.app`. Vercel root `frontend`; env `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` set for Production only, so Preview builds fail until the env is also added for Preview.
+  - Supabase project ref `lznueddfxkythwxnuwhp` (eu-west-1). Migrations pushed, both Edge Functions deployed, secrets set (`CRON_SECRET`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`), Vault + cron done.
+  - Auth Site URL, redirects and password rules come from `remotes.production` in `config.jsonc`, applied with `config push`.
+  - The Supabase CLI targets the local DB by default: use `--remote` / `--project-ref` plus `--yes` for cloud commands.
+- **Next:** see `docs/DEPLOY.md`.
+  - The user sets up Gmail SMTP in the dashboard and `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` secrets. The default Supabase mailer sends only to project team members, so sign-up does not work for the public yet.
+  - After SMTP: `config push` for the Indonesian email templates.
+  - First admin: register at `/daftar`, then run the SQL in DEPLOY.md step 7.
+  - Live check (step 8), admin review of the seed content, then stop the Pi stack (only with the user's approval).
 - **Repo:** `origin` = `edusampahubk-cloud/edusampah` via SSH alias `github.com-edusampah` (repo-local `core.sshCommand`).
 - **Dev tip:** `vite preview` dies when `npm run build` replaces `build/`. Stop the preview, build, then start it again.
 
