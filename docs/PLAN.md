@@ -13,6 +13,7 @@ Fase 6  Akun & peran       SB-4, SB-5, FE-14                  (C6)
 Fase 7  Gaslah             SB-6, SB-7, FE-15, FE-16, FE-17    (C7)
 Fase 8  Admin & retensi    SB-8, FE-18, FE-19
 Fase 9  Rilis              OPS-5 … OPS-8                      (C8)
+Fase 10 Menu Gaslah        SB-9, FE-20                        (v6.1)
 ```
 
 Checkpoint:
@@ -116,6 +117,18 @@ Checkpoint:
 - [x] Hapus `/dashboard`, `/login`, `pb.ts`, dependency `pocketbase`
 
 ---
+
+### SB-9 · Pilah dan ringkasan Gaslah (SPEC §3.6) ✔
+- [x] Migrasi `20261219100000_gaslah_pilah.sql`: `pickups.campur_kg`, kolom jadwal setor di `settings`, `pickup_stats` + `route_for` ikut menghitung campur
+- [x] `habit_of()`, `household_habits()` (invoker), `gaslah_public()` (definer, tanpa identitas, anon boleh)
+- [x] pgTAP `gaslah_pilah.test.sql` (18 tes); seed: rumah rutin/kadang/belum, setor Sabtu 08.00
+- Selesai jika: anon tidak melihat nama; petugas hanya RT-nya; kebiasaan 4 minggu dihitung benar
+
+### FE-20 · Menu Gaslah (SPEC §3.6) ✔
+- [x] `/gaslah` (ringkasan, ilustrasi desa `VillageMap`/`VillagePanel`, `WeekBars`, persentase per RW/RT; rumah perlu didampingi + laporan WA untuk admin/petugas), `/gaslah/jadwal`, `/gaslah/warga`
+- [x] Kategori `campur` di `KATEGORI` (form catat, grafik, kartu, riwayat); form jadwal setor di `/admin/rt`; teks privasi di `/tentang`
+- [x] Dicek di lebar HP (390 px) dan desktop
+- Selesai jika: tampilan mengikuti presentasi hlm. 21–27 dan tetap rapi di HP
 
 ## Rilis
 

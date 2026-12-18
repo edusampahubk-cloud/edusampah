@@ -95,12 +95,13 @@
 			<legend>Berat (kg)</legend>
 			<div class="kgs">
 				{#each KATEGORI as k (k.key)}
-					<label style="--c:{k.color}">
+					<label style="--c:{k.color}" class:wide={k.key === 'campur'}>
 						<span><i></i>{k.label}</span>
 						<input type="text" inputmode="decimal" placeholder="0" autocomplete="off" bind:value={berat[k.key]} aria-label="Berat {k.label} dalam kg" />
 					</label>
 				{/each}
 			</div>
+			<p class="hint">Sampah yang masih tercampur ditimbang sekaligus dan diisi di <strong>Belum terpilah (campur)</strong>. Angkutan dengan berat campur dihitung "belum memilah".</p>
 			<p class="total">Total: <strong>{kg(total)}</strong></p>
 		</fieldset>
 
@@ -133,6 +134,7 @@
 	.status label.on { border-color: var(--hijau-500); background: var(--hijau-50); }
 	.status input { width: auto; accent-color: var(--hijau-800); }
 	.kgs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+	.kgs .wide { grid-column: 1 / -1; }
 	.kgs label { display: flex; flex-direction: column; gap: 0.2rem; }
 	.kgs i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c); margin-right: 0.3rem; }
 	.kgs input { font-size: 1.3rem; min-height: 48px; text-align: right; }

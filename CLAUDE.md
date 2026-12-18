@@ -16,14 +16,14 @@ Rule: after finishing or pausing any task, update this section before ending the
 
 - **Last (2026-12-18):**
   - SB-1..SB-8, FE-13..FE-19 and OPS-8 are done and merged to `main`.
-  - Checks passed: 65/65 pgTAP tests, `svelte-check` with 0 errors, and an ad hoc Playwright flow (register → confirm email → admin approve → petugas record with photo → warga dashboard; content editor with cover).
+  - Menu Gaslah (SPEC v6.1 §3.6, from `docs/edukasi sampah.pdf` p. 21–27; SB-9, FE-20) built on branch `gaslah-menu`, **not committed or merged yet**: migration `20261219100000_gaslah_pilah.sql`, `/gaslah`, `/gaslah/jadwal`, `/gaslah/warga`, `campur` category. 83/83 pgTAP, `svelte-check` 0 errors, checked in the browser at 390 px and desktop.
 - **Deploy (2026-12-18):**
   - Live at `https://edusampah.vercel.app`. Vercel root `frontend`; env `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` set for Production only, so Preview builds fail until the env is also added for Preview.
   - Supabase project ref `ezwymuzwzfjyekktsocd` (ap-southeast-1, Singapore; recreated there on the same day, the old eu-west-1 project was deleted). DB password is in `~/.config/edusampah/supabase-db-password` (outside the repo). Migrations pushed, both Edge Functions deployed, secrets set (`CRON_SECRET`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`), Vault + cron done.
   - Auth Site URL, redirects and password rules come from `remotes.production` in `config.jsonc`, applied with `config push`.
   - The Supabase CLI targets the local DB by default: use `--remote` / `--project-ref` plus `--yes` for cloud commands.
 - **Keep-alive:** `.github/workflows/keep-alive.yml` pings Supabase every 3 days and re-enables itself through the GitHub API (the repo is public, so scheduled workflows would otherwise be disabled after 60 days). The first manual run was green. If the Supabase project changes, update the URL and key in that file.
-- **Next:** see `docs/DEPLOY.md`.
+- **Next:** user reviews the Gaslah menu, then commit + merge `gaslah-menu` (merging deploys the migration to production). After that, the admin sets the setor schedule in `/admin/rt`. Release steps: see `docs/DEPLOY.md`.
   - SMTP Gmail (`edusampah.ubk@gmail.com`) and the Indonesian templates are live, and all `SMTP_*` secrets are set.
   - The Gmail App Password is in `~/.config/edusampah/gmail-app-password`, outside the repo. Never write it into repo files.
   - First admin `edusampah.ubk@gmail.com` was invited and set to admin/aktif. Remaining: the user sets a password from the invite email; live check (step 8), admin review of the seed content, then stop the Pi stack (only with the user's approval).
@@ -65,6 +65,7 @@ Demo accounts after `db reset`, all `@edusampah.local`:
   - `seed_content`: initial content, inserted only into empty tables.
   - `gaslah`: `rts`, `pickups`, `settings`, bucket `bukti-angkut`, RPCs.
   - `retention`: `pg_cron` job that calls the `cleanup-photos` function.
+  - `gaslah_pilah`: `pickups.campur_kg`, setor schedule in `settings`, `gaslah_public()` (anon, no identities), `household_habits()`.
   - pgTAP tests are in `tests/`. Edge Functions (Deno) are in `functions/`: `admin-users` (invite by email; checks the caller is an admin) and `cleanup-photos` (photo retention plus weekly warning email to admins via nodemailer/SMTP; requires the `x-cron-secret` header).
 - **frontend/** — SvelteKit 3 with `adapter-static`, SPA mode (`fallback: 'index.html'`, `ssr = false`), hosted on Vercel (`vercel.json`: rewrite to `/index.html`, headers). Each route loads data in `+page.ts` with `sb` from `#lib/supabase.ts`.
   - Route groups: public pages, account pages (`/masuk`, `/daftar`, `/akun/...`), `/warga`, `/petugas` and `/admin`. Each app group has a `+layout.ts` guard, `requireRole()` in `#lib/auth.ts`; page loaders `await parent()` first.

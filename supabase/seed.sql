@@ -88,6 +88,22 @@ update public.pickups set
   residu_kg = round((0.1 + (abs(hashtext(id::text || 'r')) % 60) / 100.0)::numeric, 2)
 where status = 'diambil';
 
+-- Sebagian angkutan masih campur (belum dipilah), supaya menu Gaslah punya rumah
+-- "rutin", "kadang", dan "belum memilah": Eko sering campur, Citra dan Fajar kadang-kadang.
+update public.pickups set
+  campur_kg = round((organik_kg + anorganik_kg) * 0.8, 2),
+  organik_kg = round(organik_kg * 0.2, 2),
+  anorganik_kg = 0
+where status = 'diambil'
+  and (
+    (household_id = '22222222-0000-0000-0000-000000000105' and abs(hashtext(id::text || 'c')) % 4 <> 0)
+    or (household_id in ('22222222-0000-0000-0000-000000000103', '22222222-0000-0000-0000-000000000106')
+        and abs(hashtext(id::text || 'c')) % 5 = 0)
+  );
+
+-- Jadwal timbang & setor ke bank sampah: setiap Sabtu 08.00.
+update public.settings set setor_days = '{6}', setor_time = '08:00';
+
 -- Tiga catatan lama yang fotonya masuk masa peringatan retensi (365 hari, peringatan 14 hari).
 insert into public.pickups (household_id, rt_id, petugas_id, pickup_date, status, organik_kg, anorganik_kg, residu_kg, photo_path)
 select h.id, h.rt_id, r.petugas_id, public.today_jakarta() - 358 + n, 'diambil', 2.10, 0.80, 0.30,

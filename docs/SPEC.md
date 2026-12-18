@@ -1,6 +1,6 @@
 # SPEC — EduSampah
 
-Status: v6 · 2026-12-18 (keputusan terbuka dijawab user 2026-12-18, lihat §14)
+Status: v6.1 · 2026-12-18 (keputusan terbuka dijawab user 2026-12-18, lihat §14; menu Gaslah dari presentasi `docs/edukasi sampah.pdf` hlm. 21–27, §3.6)
 Sumber: `docs/prompt.md`, arahan user 2026-12-04 (v5: edukasi + contoh pengolahan), arahan user 2026-12-18 (v6: pindah ke Supabase + Vercel; fitur pengangkutan sampah **Gaslah**)
 Domain: belum ditentukan. Sementara memakai domain bawaan Vercel (`<project>.vercel.app`)
 
@@ -119,6 +119,26 @@ Sama dengan v5:
    - tautan ke materi pemilahan (menghubungkan Gaslah dengan edukasi).
 2. **Riwayat pengambilan** — tanggal, berat per kategori, petugas, foto bukti.
 
+### 3.6 Menu Gaslah (v6.1)
+
+Menu baru **Gaslah** di navigasi utama (`/gaslah`), tampilannya mengikuti rancangan di presentasi `docs/edukasi sampah.pdf` (hlm. 21–27). Header "GASLAH · Angkut sampah terpilah, RW …" dengan tab Ringkasan · Jadwal, ditambah Warga dan Catat angkut (petugas) atau Dashboard admin untuk admin/petugas yang masuk.
+
+Terpilah atau campur:
+- Petugas mengisi berat per kategori seperti biasa, ditambah **Belum terpilah (campur)** (`campur_kg`) untuk sampah yang masih tercampur.
+- Satu angkutan dihitung **campur** jika `campur_kg > 0`, selain itu **terpilah**.
+- Rumah **sudah memilah minggu ini** = semua angkutannya sejak Senin tanpa campur.
+- **Kebiasaan rumah** (28 hari terakhir): `rutin` (tidak ada campur), `kadang` (ada campur, kurang dari separuh), `belum` (separuh atau lebih campur, "perlu didampingi"), `kosong` (belum ada angkutan).
+
+Publik (tanpa login, hanya angka gabungan, tanpa nama/alamat/WA/nama petugas):
+1. **Ringkasan** — judul "Minggu ini, N% rumah sudah memilah sampahnya" dan selisih dari minggu lalu; angka kg terpilah, kg campur, jumlah rumah perlu didampingi, angkut berikutnya; **ilustrasi desa** (panel per RW, baris rumah per RT urut jemput, warna atap = kebiasaan, gerobak di RT yang jadwal hari ini, truk Gaslah, bank sampah); grafik batang 5 minggu (5 warna: 4 kategori + campur, total di atas batang); persentase memilah per RW dan per RT (4 minggu).
+2. **Jadwal** — angkut berikutnya, jadwal mingguan dikelompokkan per RW (jadwal tetap disimpan per RT), daftar 14 hari ke depan, dan jadwal **timbang & setor ke bank sampah** (semua RW) yang diatur admin di `/admin/rt`.
+
+Admin dan petugas (data dibatasi RLS; petugas hanya RT-nya):
+3. Di Ringkasan: **Rumah yang perlu didampingi** (nama, RT/RW, "x dari y" angkutan campur, tanggal terakhir) dan **Laporan untuk grup warga** (teks siap tempel, tombol Salin dan Kirim lewat WhatsApp).
+4. **Warga** (`/gaslah/warga`) — kebiasaan semua rumah dengan saringan, riwayat 4 minggu per rumah, tombol WA.
+
+Semua gambar di menu ini digambar SVG dengan skala 1:1 terhadap lebar layar: di HP rumah dibungkus ke baris berikutnya, bukan diperkecil.
+
 Definisi periode: 1 minggu = 7 hari terakhir termasuk hari ini, 1 bulan = 30 hari terakhir, 1 tahun = 365 hari terakhir. Tanggal dihitung dalam zona `Asia/Jakarta`.
 
 ## 4. Model data (Postgres)
@@ -186,6 +206,7 @@ Aturan keamanan pembuatan profil:
 | `pickup_date` | date | default tanggal hari ini (`Asia/Jakarta`) |
 | `status` | text: `diambil` \| `tidak_ada` | |
 | `organik_kg`, `anorganik_kg`, `b3_kg`, `residu_kg` | numeric(6,2) ≥ 0 | default 0 |
+| `campur_kg` | numeric(6,2) ≥ 0 | default 0; berat sampah yang belum terpilah (v6.1) |
 | `photo_path` | text | path di bucket `bukti-angkut`; wajib saat dibuat jika `status = diambil` |
 | `photo_deleted_at` | timestamptz | diisi saat foto dihapus karena retensi |
 | `note` | text | |
@@ -199,6 +220,8 @@ Aturan keamanan pembuatan profil:
 | `photo_retention_days` | 365 | foto lebih tua dari ini dihapus |
 | `photo_warn_days` | 14 | peringatan mulai muncul sekian hari sebelum dihapus |
 | `last_warn_email_at` | null | agar email peringatan maksimal seminggu sekali |
+| `setor_days` | `{}` | hari timbang & setor ke bank sampah (1 = Senin); kosong = tidak ditampilkan |
+| `setor_time`, `setor_note` | `08:00`, "Timbang dan setor ke bank sampah" | |
 
 ### 4.4 Fungsi RPC
 
@@ -206,12 +229,14 @@ Aturan keamanan pembuatan profil:
 |---|---|---|
 | `public_rts()` | publik | daftar RT aktif (id, RT, RW, kelurahan) untuk form daftar. Tanpa data petugas |
 | `my_gaslah()` | warga | RT, hari angkut, rentang jam, **estimasi jam jemput rumah**, nama dan nomor WA petugas. `security definer`, jadi warga tidak perlu akses ke tabel profil petugas |
-| `pickup_stats(p_from, p_to, p_bucket, p_rt?, p_petugas?)` | semua peran | total kg per kategori per hari/minggu/bulan. `security invoker`: hasilnya otomatis dibatasi RLS (warga = rumahnya, petugas = RT yang dipegangnya, admin = semua) |
+| `pickup_stats(p_from, p_to, p_bucket, p_rt?, p_petugas?)` | semua peran | total kg per kategori (termasuk `campur`) per hari/minggu/bulan. `security invoker`: hasilnya otomatis dibatasi RLS (warga = rumahnya, petugas = RT yang dipegangnya, admin = semua) |
 | `route_for(p_date)` | petugas, admin | RT yang dijadwalkan pada tanggal itu (default hari ini) + rumahnya urut estimasi jam jemput + status catatannya |
 | `admin_update_user(id, changes jsonb)` | admin | ubah hanya kunci yang dikirim: `role`, `status`, `name`, `phone`, `address`, `rt_id`, `pickup_order`, `pickup_eta`. Admin tidak bisa mengubah peran/status dirinya sendiri |
 | `admin_list_users(role)` | admin | daftar user + email dan status konfirmasi email |
 | `admin_overview()` | admin | angka dashboard: warga aktif/menunggu, petugas, RT, progres hari ini, foto yang akan dihapus |
 | `admin_fill_eta(rt_id)` | admin | bagi rentang jam RT merata ke rumah aktif sesuai `pickup_order` |
+| `gaslah_public()` | publik | ringkasan menu Gaslah (jsonb): 5 minggu terakhir per kategori + rumah memilah, RT aktif dengan jadwal, persentase 4 minggu, dan daftar kebiasaan rumah urut jemput **tanpa identitas**; jadwal setor. `security definer` |
+| `household_habits()` | admin, petugas | kebiasaan tiap rumah aktif (nama, alamat, WA, jumlah angkutan dan campur 28 hari, tanggal terakhir). `security invoker`: dibatasi RLS |
 | `photos_expiring()` | admin | daftar foto yang akan dihapus dalam `photo_warn_days` hari |
 
 ### 4.5 Aturan akses (RLS)
@@ -247,6 +272,13 @@ Data EXIF (termasuk lokasi GPS dari kamera HP) ikut terbuang karena gambar digam
 ## 5. Halaman & rute
 
 Publik (sama dengan v5): `/`, `/materi[/slug]`, `/pengolahan[/slug]`, `/panduan[/slug]`, `/kuis[/slug]`, `/tantangan[/slug]`, `/tentang`.
+
+Menu Gaslah (§3.6):
+```
+/gaslah                   Ringkasan (publik; + rumah perlu didampingi & laporan WA untuk admin/petugas)
+/gaslah/jadwal            Jadwal angkut, 14 hari ke depan, jadwal setor (publik)
+/gaslah/warga             Kebiasaan memilah per rumah (admin, petugas)
+```
 
 Akun:
 ```
@@ -386,7 +418,8 @@ Palet dan aturan logo sama dengan v5:
 
 - Teks di atas `--hijau-500` wajib `--hijau-900`, bukan putih.
 - Area logo (header dan footer) berlatar putih karena logo UBK tidak transparan.
-- Warna kategori sampah, juga dipakai di grafik Gaslah: organik hijau, anorganik biru `#1E88E5`, B3 merah `--bahaya`, residu abu `#757575`. Grafik selalu disertai angka kg dan legenda teks, tidak mengandalkan warna saja.
+- Warna kategori sampah, juga dipakai di grafik Gaslah: organik hijau, anorganik biru `#1E88E5`, B3 merah `--bahaya`, residu abu `#757575`, belum terpilah (campur) cokelat `#8D6E63`.
+- Warna kebiasaan rumah di ilustrasi desa: rutin hijau `#7CB342`, kadang kuning `#F9A825`, belum memilah merah `#C62828`, belum ada angkutan abu `#BDBDBD`, selalu dengan legenda teks. Grafik selalu disertai angka kg dan legenda teks, tidak mengandalkan warna saja.
 - Halaman petugas dirancang untuk HP satu tangan: tombol besar (tinggi minimal 48 px), input angka `inputmode="decimal"`, tombol kamera `<input type="file" accept="image/*" capture="environment">`.
 
 ## 11. Konten contoh (seed)
@@ -423,6 +456,10 @@ Palet dan aturan logo sama dengan v5:
 | 3 | Foto bukti | Disimpan di object storage (Supabase Storage) dengan masa simpan. Admin diberi peringatan sebelum foto dihapus. Default 365 hari, peringatan 14 hari sebelumnya; bisa diubah admin |
 | 4 | Domain | Belum ditentukan. Sementara memakai domain bawaan Vercel |
 | 5 | Pendaftar ditolak | Bisa diaktifkan kembali oleh admin dengan email yang sama |
+| 6 | Status pilah | 4 kategori tetap, ditambah isian berat "belum terpilah (campur)" |
+| 7 | Jadwal di menu Gaslah | Tetap per RT, ditampilkan dikelompokkan per RW; ditambah jadwal timbang & setor (semua RW) yang diatur admin |
+| 8 | Akses menu Gaslah | Publik hanya angka gabungan, ilustrasi tanpa nama, grafik, jadwal. Nama rumah dan catat angkut hanya untuk admin/petugas |
+| 9 | Warna grafik | Tambah satu warna untuk campur (5 warna) |
 
 ## 15. Batasan
 

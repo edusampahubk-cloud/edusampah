@@ -6,7 +6,8 @@ export const KATEGORI = [
 	{ key: 'organik', label: 'Organik', color: '#7cb342' },
 	{ key: 'anorganik', label: 'Anorganik', color: '#1e88e5' },
 	{ key: 'b3', label: 'B3', color: '#c62828' },
-	{ key: 'residu', label: 'Residu', color: '#757575' }
+	{ key: 'residu', label: 'Residu', color: '#757575' },
+	{ key: 'campur', label: 'Belum terpilah (campur)', color: '#8d6e63' }
 ] as const;
 export type KategoriKey = (typeof KATEGORI)[number]['key'];
 
@@ -74,7 +75,7 @@ export function bucketLabel(iso: string, bucket: string): string {
 	return tglPendek.format(d);
 }
 
-export type StatRow = { bucket: string; organik: number; anorganik: number; b3: number; residu: number; pickups: number; households: number };
+export type StatRow = { bucket: string; organik: number; anorganik: number; b3: number; residu: number; campur: number; pickups: number; households: number };
 export type Totals = Record<KategoriKey, number> & { total: number; pickups: number };
 
 export async function loadStats(range: { from: string; to: string; bucket: string }, filter: { rt?: string; petugas?: string } = {}) {
@@ -92,14 +93,15 @@ export async function loadStats(range: { from: string; to: string; bucket: strin
 		organik: Number(r.organik),
 		anorganik: Number(r.anorganik),
 		b3: Number(r.b3),
-		residu: Number(r.residu)
+		residu: Number(r.residu),
+		campur: Number(r.campur)
 	}));
-	const totals: Totals = { organik: 0, anorganik: 0, b3: 0, residu: 0, total: 0, pickups: 0 };
+	const totals: Totals = { organik: 0, anorganik: 0, b3: 0, residu: 0, campur: 0, total: 0, pickups: 0 };
 	for (const r of clean) {
 		for (const k of KATEGORI) totals[k.key] += r[k.key];
 		totals.pickups += r.pickups;
 	}
-	totals.total = totals.organik + totals.anorganik + totals.b3 + totals.residu;
+	totals.total = KATEGORI.reduce((sum, k) => sum + totals[k.key], 0);
 	return { rows: fillBuckets(clean, range), totals, bucket: range.bucket };
 }
 
@@ -109,7 +111,7 @@ function fillBuckets(rows: StatRow[], range: { from: string; to: string; bucket:
 	const out: StatRow[] = [];
 	let cur = startOfBucket(range.from, range.bucket);
 	for (let i = 0; cur <= range.to && i < 400; i++) {
-		out.push(map.get(cur) ?? { bucket: cur, organik: 0, anorganik: 0, b3: 0, residu: 0, pickups: 0, households: 0 });
+		out.push(map.get(cur) ?? { bucket: cur, organik: 0, anorganik: 0, b3: 0, residu: 0, campur: 0, pickups: 0, households: 0 });
 		cur = nextBucket(cur, range.bucket);
 	}
 	return out;

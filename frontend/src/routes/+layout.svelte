@@ -13,7 +13,8 @@
 		['/pengolahan', 'Pengolahan'],
 		['/panduan', 'Panduan'],
 		['/kuis', 'Kuis'],
-		['/tantangan', 'Tantangan']
+		['/tantangan', 'Tantangan'],
+		['/gaslah', 'Gaslah']
 	];
 	// Area aplikasi (admin, petugas, warga) memakai header ringkas tanpa menu edukasi dan footer.
 	const isApp = $derived(/^\/(admin|petugas|warga)(\/|$)/.test(page.url.pathname));

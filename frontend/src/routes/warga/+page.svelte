@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { formatPhone, waLink } from '#lib/auth.ts';
-	import { HARI, hariList, isoDow, jam, kg, periode, todayJakarta, addDays } from '#lib/gaslah.ts';
+	import { KATEGORI, HARI, hariList, isoDow, jam, kg, periode, todayJakarta, addDays } from '#lib/gaslah.ts';
 	import PeriodFilter from '#lib/components/gaslah/PeriodFilter.svelte';
 	import StatCards from '#lib/components/gaslah/StatCards.svelte';
 	import StackedBars from '#lib/components/gaslah/StackedBars.svelte';
@@ -66,7 +66,7 @@
 				{#if data.today}
 					{#if data.today.status === 'diambil'}
 						<p class="ok">✔ Sudah dijemput</p>
-						<p>{kg(Number(data.today.organik_kg) + Number(data.today.anorganik_kg) + Number(data.today.b3_kg) + Number(data.today.residu_kg))} terkumpul</p>
+						<p>{kg(KATEGORI.reduce((s, k) => s + Number(data.today[`${k.key}_kg`]), 0))} terkumpul</p>
 					{:else}
 						<p>Petugas datang, tetapi tidak ada sampah yang diambil.</p>
 					{/if}

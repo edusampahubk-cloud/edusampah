@@ -21,7 +21,7 @@
 
 <style>
 	.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
-	@media (min-width: 700px) { .stats { grid-template-columns: 1.4fr repeat(4, 1fr); } }
+	@media (min-width: 700px) { .stats { grid-template-columns: 1.4fr repeat(5, 1fr); } }
 	.stat { background: #fff; border: 1px solid var(--garis); border-left: 5px solid var(--c, var(--hijau-500)); border-radius: 10px; padding: 0.7rem 0.9rem; display: flex; flex-direction: column; }
 	.total { grid-column: 1 / -1; background: var(--hijau-50); }
 	@media (min-width: 700px) { .total { grid-column: auto; } }

@@ -35,8 +35,9 @@
 	<h2>Layanan Gaslah</h2>
 	<p>
 		Gaslah adalah petugas angkut sampah yang sudah dipilah dari rumah warga. Jadwal dibagi per RT, dan setiap rumah mendapat estimasi jam
-		jemput. Petugas mencatat berat sampah organik, anorganik, B3, dan residu, beserta foto bukti, sehingga warga bisa melihat berapa banyak
-		sampah yang sudah terkumpul. <a href="/daftar">Daftar layanan Gaslah</a>.
+		jemput. Petugas mencatat berat sampah organik, anorganik, B3, residu, dan sampah yang masih campur, beserta foto bukti, sehingga warga bisa
+		melihat berapa banyak sampah yang sudah terkumpul dan sudah terpilah. Ringkasannya bisa dilihat siapa saja di menu
+		<a href="/gaslah">Gaslah</a>. <a href="/daftar">Daftar layanan Gaslah</a>.
 	</p>
 
 	<h2 id="privasi">Privasi</h2>
@@ -52,7 +53,8 @@
 	<p>
 		Alamat dan nomor WA hanya bisa dilihat admin dan petugas Gaslah yang melayani RT-mu. Foto bukti hanya bisa dilihat olehmu, petugas RT-mu,
 		dan admin. Foto dihapus otomatis setelah masa simpan (standar 1 tahun); data beratnya tetap disimpan untuk rekap. Lokasi GPS di foto
-		kamera dibuang sebelum diunggah. Untuk mengubah atau menghapus datamu, hubungi admin EduSampah.
+		kamera dibuang sebelum diunggah. Menu Gaslah yang terbuka untuk umum hanya menampilkan angka gabungan dan warna kebiasaan memilah tiap
+		rumah tanpa nama, alamat, atau nomor WA; daftar nama rumah yang perlu didampingi hanya terlihat oleh admin dan petugas. Untuk mengubah atau menghapus datamu, hubungi admin EduSampah.
 	</p>
 </main>
 
