@@ -31,13 +31,13 @@ Checkpoint:
 - [x] `.gitignore`: `supabase/.temp/`, `.env*`
 - Selesai jika: `npx supabase start` jalan dan Studio terbuka di `:54323`.
 
-### SB-2 · Skema konten edukasi + RLS
-- [ ] Tabel `articles`, `methods`, `guides`, `quizzes`, `quiz_questions`, `challenges` (SPEC §4.1), `CHECK` kategori/kesulitan, trigger `updated_at`
-- [ ] Trigger `set_slug()` (unik, `-2`, `-3`)
-- [ ] Fungsi `app_role()`; RLS: publik baca `published`, admin tulis
-- [ ] Bucket `konten` (publik, 2 MB, jpg/png/webp), policy tulis admin
-- [ ] `labels.json` pindah ke `frontend/src/lib/`; `scripts/check-labels.mjs`
-- Selesai jika: test pgTAP konten lulus (anon hanya `published`, anon tidak bisa menulis, slug).
+### SB-2 · Skema konten edukasi + RLS ✔
+- [x] Tabel `articles`, `methods`, `guides`, `quizzes`, `quiz_questions`, `challenges` (SPEC §4.1), domain `category`/`difficulty`, trigger `updated_at` (`20261218100100_content.sql`)
+- [x] Trigger `set_slug()` (unik, `-2`, `-3`)
+- [x] Tabel `profiles` dasar + fungsi `app_role()` (`20261218100000_base.sql`); RLS: publik baca `published`, admin tulis; grant eksplisit
+- [x] Bucket `konten` (publik, 2 MB, jpg/png/webp), policy tulis admin
+- [x] `scripts/check-labels.mjs` (membaca `backend/labels.json` sampai file itu dipindah ke `frontend/src/lib/` di FE-13); `npm test` di root
+- Selesai jika: test pgTAP konten lulus (anon hanya `published`, anon tidak bisa menulis, slug). ✔ `supabase/tests/content.test.sql` 19/19
 
 ### SB-3 · Seed konten
 - [ ] Konversi `backend/migrations/data/seed/*.json` → migrasi SQL yang mengisi hanya jika tabel kosong (`methods.guide_slug` → `guide_id`)
@@ -77,6 +77,7 @@ Checkpoint:
 ## Frontend (`frontend/`)
 
 ### FE-13 · Klien Supabase untuk halaman publik
+- [ ] Pindah `backend/labels.json` → `frontend/src/lib/labels.json` (perbarui `labels.ts`, `vite.config.ts`)
 - [ ] Ganti `pocketbase` dengan `@supabase/supabase-js`; `#lib/supabase.ts` + helper URL gambar bucket `konten`
 - [ ] Port `+page.ts` beranda, materi, pengolahan, panduan, kuis, tantangan (filter kategori, pencarian, paginasi)
 - [ ] `vercel.json` (SPA fallback, header keamanan, cache `/_app/immutable/`)
